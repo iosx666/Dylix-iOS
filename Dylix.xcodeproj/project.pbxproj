@@ -18,7 +18,7 @@
 		E5D1B0000000000000000001 /* SDK.zip in Resources */ = {isa = PBXBuildFile; fileRef = E5D1A0000000000000000001 /* SDK.zip */; };
 		E5D1B0000000000000000002 /* SDKResource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1A0000000000000000002 /* SDKResource.plist */; };
 		E5D1B0000000000000000003 /* SDK26Resource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1A0000000000000000003 /* SDK26Resource.plist */; };
-		E5D1B0000000000000000004 /* SDK27Resource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1A0000000000000000004 /* SDK27Resource.plist */; };
+		E5D1B0042F9000000000B004 /* SDK27Resource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C0042F9000000000C004 /* SDK27Resource.plist */; };
 		F4A340000000000000000002 /* DownloadResources.json in Resources */ = {isa = PBXBuildFile; fileRef = F4A340000000000000000001 /* DownloadResources.json */; };
 		21FED4B7BB6F6D9476C9992E /* VoiceProvider+System.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88993FC8E3F0199C6638F664 /* VoiceProvider+System.swift */; };
 		241D530017827D7F0EB604DE /* VoiceProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2941B643B8A2F048A2B154E /* VoiceProviderFactory.swift */; };
@@ -1997,7 +1997,7 @@
 		E5D1A0000000000000000001 /* SDK.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; name = SDK.zip; path = build/sdk-bundle/SDK.zip; sourceTree = SOURCE_ROOT; };
 		E5D1A0000000000000000002 /* SDKResource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDKResource.plist; path = build/sdk-bundle/SDKResource.plist; sourceTree = SOURCE_ROOT; };
 		E5D1A0000000000000000003 /* SDK26Resource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDK26Resource.plist; path = build/sdk-bundle/SDK26Resource.plist; sourceTree = SOURCE_ROOT; };
-		E5D1A0000000000000000004 /* SDK27Resource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDK27Resource.plist; path = build/sdk-bundle/SDK27Resource.plist; sourceTree = SOURCE_ROOT; };
+		E5D1C0042F9000000000C004 /* SDK27Resource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDK27Resource.plist; path = build/sdk-bundle/SDK27Resource.plist; sourceTree = SOURCE_ROOT; };
 		F4A340000000000000000001 /* DownloadResources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = DownloadResources.json; path = DylixResources/DownloadResources.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -2303,7 +2303,7 @@
 				E5D1A0000000000000000001 /* SDK.zip */,
 				E5D1A0000000000000000002 /* SDKResource.plist */,
 				E5D1A0000000000000000003 /* SDK26Resource.plist */,
-				E5D1A0000000000000000004 /* SDK27Resource.plist */,
+				E5D1C0042F9000000000C004 /* SDK27Resource.plist */,
 				F4A340000000000000000001 /* DownloadResources.json */,
 				F4A340000000000000000017 /* extraCommandsDictionary.plist */,
 				F4A340000000000000000016 /* commandDictionary.plist */,
