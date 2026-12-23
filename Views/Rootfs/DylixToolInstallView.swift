@@ -47,7 +47,7 @@ struct DylixToolInstallView: View {
                            error: viewModel.sdk26Error, size: "约 43 MB")
             sdkDownloadRow(version: "27.2", identifier: "sdk27",
                            installed: DylixSDK27Installer.isInstalled,
-                           error: viewModel.sdk27Error, size: "约 36 MB")
+                           error: viewModel.sdk27Error, size: "约 38 MB")
         }
     }
 
