@@ -7,6 +7,8 @@ workflows:
     triggering:
       events:
         - tag
+      tag_patterns:
+        - pattern: 'sdk-*'
       cancel_previous_builds: true
     environment:
       xcode: latest
@@ -50,3 +52,64 @@ workflows:
       - build/sdk27-*.zip
       - build/sdk-bundle/SDK27Resource.plist
       - DylixResources/DownloadResources.json
+
+  build-ipa:
+    name: Build unsigned IPA
+    instance_type: mac_mini_m1
+    max_build_duration: 120
+    # 打 ipa-* 标签触发（例如 git tag ipa-1 && git push origin ipa-1），与 SDK 打包互不影响
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'ipa-*'
+      cancel_previous_builds: true
+    environment:
+      xcode: latest
+      vars:
+        # build_ish.py 需要 LLVM 的 ld.lld（guest ELF 链接器），用 Homebrew 的 llvm 提供
+        DYLIX_LLD: /opt/homebrew/opt/llvm/bin/ld.lld
+    scripts:
+      - name: 安装构建依赖
+        script: |
+          set -e
+          brew install meson ninja libarchive zip llvm
+          if [ ! -d "$HOME/.cargo" ]; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup target add aarch64-apple-ios x86_64-apple-ios aarch64-apple-darwin
+          echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$CM_ENV"
+          command -v meson ninja
+          "$DYLIX_LLD" --version
+      - name: 生成 Mac 侧资源
+        script: |
+          set -e
+          export PATH="$HOME/.cargo/bin:$PATH"
+          ./scripts/mac/generate-all.sh
+      - name: 编译 App（不签名）
+        script: |
+          set -o pipefail
+          xcodebuild -project Dylix.xcodeproj -scheme Dylix -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build/xcodebuild.log
+      - name: 打包未签名 IPA
+        script: |
+          set -e
+          APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "没有找到 .app 产物"
+            exit 1
+          fi
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../Dylix-unsigned.ipa Payload
+          cd ..
+          ls -lh Dylix-unsigned.ipa
+    artifacts:
+      - build/Dylix-unsigned.ipa
+      - build/xcodebuild.log
