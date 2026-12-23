@@ -425,7 +425,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
           for(NSString *library in config[@"libraries"])[appLink addObject:[@"-l" stringByAppendingString:library]];
           [appLink addObjectsFromArray:objects];
           [appLink addObjectsFromArray:@[@"-o",stagedExecutable]];
-          TMCLog(log,"\n未签名 IPA：链接可执行文件 %s\n",appMetadata[@"executable"].UTF8String);
+          TMCLog(log,"\n未签名 IPA：链接可执行文件 %s\n",[(NSString *)appMetadata[@"executable"] UTF8String]);
           TMCLog(log,"$ %s\n",[appLink componentsJoinedByString:@" "].UTF8String);
           int appStatus=runTool(appLink,input,log);TMCLog(log,"exit=%d\n",appStatus);
           [results addObject:@{@"command":[appLink componentsJoinedByString:@" "],@"exit":@(appStatus),@"stage":@"link-app",@"source":@"all objects"}];
