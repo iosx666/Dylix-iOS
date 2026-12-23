@@ -3,6 +3,11 @@ workflows:
     name: Package iOS SDK
     instance_type: mac_mini_m2
     max_build_duration: 120
+    # 打 tag 就自动构建（例如 git tag sdk-27.3 && git push --tags），不会每次 push 都消耗分钟数
+    triggering:
+      events:
+        - tag
+      cancel_previous_builds: true
     environment:
       xcode: latest
       vars:
