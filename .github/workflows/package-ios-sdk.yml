@@ -1,0 +1,85 @@
+name: Package iOS SDK
+
+# 在带 Xcode 的 macOS runner 上打出可选 iOS SDK 归档（默认 27.3）。
+# 产物：sdk27-<sha16>.zip（上传 dylib.cn）、SDK27Resource.plist、更新后的 DownloadResources.json。
+# 用法：Actions → Package iOS SDK → Run workflow。
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "要打包的 iOS SDK 版本（如 27.3）"
+        type: string
+        default: "27.3"
+      runner:
+        description: "runner 标签（需自带或用 -downloadPlatform 可获取该 SDK）"
+        type: string
+        default: "macos-26"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package iOS ${{ inputs.version }} SDK
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Locate iPhoneOS ${{ inputs.version }} SDK
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          SDK=""
+          for APP_PATH in /Applications/Xcode*.app; do
+            [ -d "$APP_PATH" ] || continue
+            CANDIDATE="$APP_PATH/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS${VERSION}.sdk"
+            if [ -d "$CANDIDATE" ]; then SDK="$CANDIDATE"; break; fi
+          done
+          if [ -z "$SDK" ]; then
+            echo "::notice::镜像没有 iPhoneOS${VERSION}.sdk，尝试下载平台组件"
+            sudo xcodebuild -downloadPlatform iOS -buildVersion "$VERSION" || true
+            for APP_PATH in /Applications/Xcode*.app; do
+              [ -d "$APP_PATH" ] || continue
+              CANDIDATE="$APP_PATH/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS${VERSION}.sdk"
+              if [ -d "$CANDIDATE" ]; then SDK="$CANDIDATE"; break; fi
+            done
+          fi
+          if [ -z "$SDK" ]; then
+            echo "::error::找不到 iOS ${VERSION} SDK"
+            ls -d /Applications/Xcode*.app || true
+            ls -d /Applications/Xcode*/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/*.sdk || true
+            exit 1
+          fi
+          echo "SDK_PATH=$SDK" >> "$GITHUB_ENV"
+          echo "使用 $SDK"
+          /usr/libexec/PlistBuddy -c 'Print :Version' "$SDK/SDKSettings.plist" || true
+
+      - name: Package archive
+        run: scripts/mac/09-sdk27.sh "$SDK_PATH"
+
+      - name: Summarize
+        run: |
+          {
+            echo "### iOS ${{ inputs.version }} SDK 已打包"
+            echo ''
+            echo '```json'
+            python3 -c "import json;rows=json.load(open('DylixResources/DownloadResources.json'));print(json.dumps([r for r in rows if r['id']=='sdk27'],ensure_ascii=False,indent=2))"
+            echo '```'
+            echo ''
+            echo '上传 zip 到 dylib.cn 后，把这一行并入仓库的 DownloadResources.json。'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-sdk-${{ inputs.version }}
+          path: |
+            build/sdk*.zip
+            build/sdk-bundle/SDK27Resource.plist
+            DylixResources/DownloadResources.json
+          if-no-files-found: error
+          retention-days: 30
