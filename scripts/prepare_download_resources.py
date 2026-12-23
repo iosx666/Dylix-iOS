@@ -25,9 +25,15 @@ def prepare(stage=None):
         ('developer-tools', '开发工具', ROOT / 'DylixResources/iSH/developer-tools.tar'),
         ('reverse-tools', '逆向分析工具', ROOT / 'DylixResources/iSH/reverse-tools.tar'),
         ('sdk26', 'iOS 26.0 SDK', ROOT / 'build/embedded-SDK26.zip'),
+        ('sdk27', 'iOS 27.3 SDK', ROOT / 'build/embedded-SDK27.zip'),
     ]:
         row = locked.get(identifier)
-        if not row or not re.fullmatch(r'[0-9a-f]{64}', row.get('sha256', '')):
+        if not row:
+            # sdk27 由 scripts/mac/09-sdk27.sh 生成归档时登记；归档未准备前跳过，保持其它资源可构建。
+            if identifier == 'sdk27':
+                continue
+            raise ValueError(f'Missing or invalid resource lock: {identifier}')
+        if not re.fullmatch(r'[0-9a-f]{64}', row.get('sha256', '')):
             raise ValueError(f'Missing or invalid resource lock: {identifier}')
         filename = f"{identifier}-{row['sha256'][:16]}{path.suffix}"
         if (row.get('file') != filename or row.get('title') != title
