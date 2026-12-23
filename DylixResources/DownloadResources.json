@@ -22,5 +22,13 @@
     "bytes": 43195711,
     "sha256": "3671d08c6cc54298517126494b38dab4829fd8235ba240ba913d74a17f71def7",
     "url": "https://dylib.cn/downloads/dylix/v1/sdk26-3671d08c6cc54298.zip"
+  },
+  {
+    "id": "sdk27",
+    "title": "iOS 27.2 SDK",
+    "file": "sdk27-dfe025db9c736a4f.zip",
+    "bytes": 37701079,
+    "sha256": "dfe025db9c736a4f15ee117a536988e7aa517347156b1e75bae5e8d027aba1ae",
+    "url": "https://github.com/twzv4mfjf8-del/Dylix-iOS/releases/download/sdk-27.2/sdk27-dfe025db9c736a4f.zip"
   }
 ]
