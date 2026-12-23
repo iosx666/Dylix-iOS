@@ -46,6 +46,7 @@ struct DylixBuildPreferencesView: View {
     @State private var errorMessage: String?
     @State private var showMissingSDK: String?
     @State private var sdk26Installed = false
+    @State private var sdk27Installed = false
     @State private var editingPattern: PatternKind?
 
     enum PatternKind: Identifiable {
@@ -165,7 +166,10 @@ struct DylixBuildPreferencesView: View {
                 DylixPatternEditor(kind: kind, debPattern: $debPattern, dylibPattern: $dylibPattern) { save() }
             }
         }
-        .sheet(item: $pendingPicker, onDismiss: { sdk26Installed = isSDKInstalled("26.0") }) { kind in
+        .sheet(item: $pendingPicker, onDismiss: {
+            sdk26Installed = isSDKInstalled("26.0")
+            sdk27Installed = isSDKInstalled("27.2")
+        }) { kind in
             NavigationStack {
                 List {
                     Section {
@@ -175,11 +179,14 @@ struct DylixBuildPreferencesView: View {
                                     DylixToolInstallView(sdkOnly: true)
                                         .navigationTitle("iOS 编译 SDK")
                                         .navigationBarTitleDisplayMode(.inline)
-                                        .onDisappear { sdk26Installed = isSDKInstalled("26.0") }
+                                        .onDisappear {
+                                            sdk26Installed = isSDKInstalled("26.0")
+                                            sdk27Installed = isSDKInstalled("27.2")
+                                        }
                                 } label: {
                                     Label("下载 iOS \(version) SDK", systemImage: "arrow.down.circle")
                                 }
-                                .accessibilityIdentifier("build.sdk26.download")
+                                .accessibilityIdentifier("build.sdk\(version == "26.0" ? "26" : "27").download")
                             } else {
                                 Button(choice.label) {
                                     pickSDKValue(choice.value, kind: kind)
@@ -197,7 +204,12 @@ struct DylixBuildPreferencesView: View {
                         }
                     }
                 }
-                .onAppear { if kind == .sdk { sdk26Installed = isSDKInstalled("26.0") } }
+                .onAppear {
+                    if kind == .sdk {
+                        sdk26Installed = isSDKInstalled("26.0")
+                        sdk27Installed = isSDKInstalled("27.2")
+                    }
+                }
                 .navigationTitle(kind == .sdk ? "编译 SDK" : kind == .deployment ? "最低系统版本" : "C++ 标准")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -220,11 +232,17 @@ struct DylixBuildPreferencesView: View {
         } message: { message in Text(message) }
         .onReceive(NotificationCenter.default.publisher(for: DylixSDK26Installer.didInstallNotification)
             .receive(on: DispatchQueue.main)) { _ in
-            // Installation only updates availability. Keep the selected SDK
-            // unchanged so users explicitly choose 26.0 when they want it.
             sdk26Installed = isSDKInstalled("26.0")
         }
-        .onAppear { load(); sdk26Installed = isSDKInstalled("26.0") }
+        .onReceive(NotificationCenter.default.publisher(for: DylixSDK27Installer.didInstallNotification)
+            .receive(on: DispatchQueue.main)) { _ in
+            sdk27Installed = isSDKInstalled("27.2")
+        }
+        .onAppear {
+            load()
+            sdk26Installed = isSDKInstalled("26.0")
+            sdk27Installed = isSDKInstalled("27.2")
+        }
     }
 
     // MARK: - Rows
@@ -294,7 +312,10 @@ struct DylixBuildPreferencesView: View {
     }
 
     private func showSDKPicker(kind: PickerKind) {
-        if kind == .sdk { sdk26Installed = isSDKInstalled("26.0") }
+        if kind == .sdk {
+            sdk26Installed = isSDKInstalled("26.0")
+            sdk27Installed = isSDKInstalled("27.2")
+        }
         pendingPicker = kind
     }
 
@@ -360,6 +381,7 @@ struct DylixBuildPreferencesView: View {
 
     private func load() {
         sdk26Installed = isSDKInstalled("26.0")
+        sdk27Installed = isSDKInstalled("27.2")
         let eff = effective
         sdkVersion = eff["sdkVersion"] as? String ?? "16.4"
         deploymentTarget = eff["deploymentTarget"] as? String ?? "15.0"
