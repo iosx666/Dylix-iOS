@@ -3,7 +3,7 @@
 //
 //  Ported from Studio.m StudioBuildPreferences (Dylix v1.1.1 Build255, a5564965):
 //  - 4 sections: "SDK 与兼容系统" (编译 SDK / 最低系统 / C++ 标准),
-//    "构建产物" (动态库 .dylib / Debian 包 .deb, at least one),
+//    "构建产物" (动态库 .dylib / Debian 包 .deb / 未签名 IPA .ipa, dylib 与 deb 至少一项),
 //    "DEB 类型 · 可多选" (无根 rootless iphoneos-arm64 / 有根 rootful
 //    iphoneos-arm / 隐根 roothide iphoneos-arm64e),
 //    "自定义产物昵称 / 文件名模板" (deb + dylib patterns, live preview).
@@ -20,11 +20,10 @@
 //    ({architecture} kept for compatibility). Default deb pattern
 //    "{name}_{version}_{architecture}".
 //
-//  SDK availability check: the original asks TMCSDKIsInstalled (bundle +
-//  Caches). Until the SDK lane lands the Swift bridge, this view checks the
-//  same two places directly — bundle SDK dir and the downloaded SDK cache —
-//  and treats 16.4 as installed when bundled, 26.0 as installed only when its
-//  marker exists. See the note on `isSDKInstalled`.
+//  SDK availability check: 与 DylixCore 的 SDK 注册表一致
+//  (DylixCore/SDKResources.m 的 TMCSupportedSDKVersions / TMCSDKIsAvailable)：
+//  可选版本来自注册表，16.4 随包内嵌，其余按需下载后解压；本视图不再自带
+//  版本列表。See the note on `isSDKInstalled`.
 
 import SwiftUI
 
@@ -38,6 +37,7 @@ struct DylixBuildPreferencesView: View {
     @State private var cxxStandard = "gnu++17"
     @State private var exportDylib = true
     @State private var exportDeb = true
+    @State private var exportIPA = false
     @State private var schemes: Set<String> = ["rootless"]
     @State private var debPattern = ""
     @State private var dylibPattern = ""
@@ -55,6 +55,14 @@ struct DylixBuildPreferencesView: View {
 
     private var isGlobal: Bool { project == nil }
 
+    /// 「编译 SDK」可选值，来自 DylixCore 注册表（顺序即注册表顺序）。
+    static var supportedSDKVersions: [String] { TMCSupportedSDKVersions() ?? [] }
+
+    /// 由注册表生成的选择提示，避免界面里散落写死的版本号。
+    static var sdkChoiceHint: String {
+        "可选 iOS " + supportedSDKVersions.joined(separator: " / ") + "；较新版本提供液态玻璃等新 API 声明，未安装时可在“安装工具”下载。"
+    }
+
     private var effective: [String: Any] {
         let defaults = UserDefaults.standard
         var base: [String: Any] = [
@@ -63,6 +71,7 @@ struct DylixBuildPreferencesView: View {
             "cxxStandard": defaults.string(forKey: "StudioCxxStandard") ?? "gnu++17",
             "package": defaults.object(forKey: "StudioPackage") as? Bool ?? true,
             "exportDylib": defaults.object(forKey: "StudioExportDylib") as? Bool ?? true,
+            "exportIPA": defaults.object(forKey: "StudioExportIPA") as? Bool ?? false,
             "packageSchemes": defaults.stringArray(forKey: "StudioPackageSchemes") ?? ["rootless"],
             "outputPattern-deb": defaults.string(forKey: "StudioOutputPattern-deb") ?? "{name}_{version}_{architecture}",
             "outputPattern-dylib": defaults.string(forKey: "StudioOutputPattern-dylib") ?? "{name}",
@@ -100,10 +109,12 @@ struct DylixBuildPreferencesView: View {
                     .onChange(of: exportDylib) { _ in outputChanged() }
                 Toggle("Debian 包 (.deb)", isOn: $exportDeb)
                     .onChange(of: exportDeb) { _ in outputChanged() }
+                Toggle("未签名 IPA (.ipa)", isOn: $exportIPA)
+                    .onChange(of: exportIPA) { _ in save() }
             } header: {
                 Text("构建产物")
             } footer: {
-                Text("dylib 是可单独导出的动态库；deb 是包含动态库的安装包。至少选择一项。")
+                Text("dylib 是可单独导出的动态库；deb 是包含动态库的安装包；ipa 是未签名的应用安装包，需工程内有 main 与 appResources。dylib 与 deb 至少选择一项。")
             }
 
             Section {
@@ -159,14 +170,14 @@ struct DylixBuildPreferencesView: View {
                 List {
                     Section {
                         ForEach(pickerChoices(for: kind), id: \.label) { choice in
-                            if kind == .sdk && choice.value == "26.0" && !isSDKInstalled("26.0") {
+                            if kind == .sdk, let version = choice.value, !isSDKInstalled(version) {
                                 NavigationLink {
                                     DylixToolInstallView(sdkOnly: true)
                                         .navigationTitle("iOS 编译 SDK")
                                         .navigationBarTitleDisplayMode(.inline)
                                         .onDisappear { sdk26Installed = isSDKInstalled("26.0") }
                                 } label: {
-                                    Label("下载 iOS 26.0 SDK", systemImage: "arrow.down.circle")
+                                    Label("下载 iOS \(version) SDK", systemImage: "arrow.down.circle")
                                 }
                                 .accessibilityIdentifier("build.sdk26.download")
                             } else {
@@ -180,7 +191,7 @@ struct DylixBuildPreferencesView: View {
                         Text(kind == .sdk ? "编译 SDK" : kind == .deployment ? "最低系统版本" : "C++ 标准")
                     } footer: {
                         switch kind {
-                        case .sdk: Text("16.4 保持现有兼容；26.0 提供液态玻璃等新 API 声明。")
+                        case .sdk: Text(Self.sdkChoiceHint)
                         case .deployment: Text("仅改变插件产物的最低运行版本，不修改手机系统。")
                         case .cxx: Text("GNU 方言支持 typeof 等扩展；项目中的显式 Makefile -std 设置优先导入。")
                         }
@@ -296,13 +307,12 @@ struct DylixBuildPreferencesView: View {
         case .sdk:
             var rows: [(String, String?)] = []
             if project != nil { rows.append(("跟随全局", nil)) }
-            rows.append(("iOS 16.4", "16.4"))
-            rows.append(("iOS 26.0", "26.0"))
+            for value in Self.supportedSDKVersions { rows.append(("iOS \(value)", Optional(value))) }
             return rows
         case .deployment:
             var rows: [(String, String?)] = []
             if project != nil { rows.append(("跟随全局", nil)) }
-            for value in ["15.0", "16.0", "16.4", "17.0", "18.0", "26.0"] {
+            for value in ["15.0", "16.0", "16.4", "17.0", "18.0", "26.0", "27.3"] {
                 if value.compare(sdkVersion, options: .numeric) != .orderedDescending {
                     rows.append(("iOS \(value)", value))
                 }
@@ -356,6 +366,7 @@ struct DylixBuildPreferencesView: View {
         cxxStandard = eff["cxxStandard"] as? String ?? "gnu++17"
         exportDeb = eff["package"] as? Bool ?? true
         exportDylib = eff["exportDylib"] as? Bool ?? true
+        exportIPA = eff["exportIPA"] as? Bool ?? false
         schemes = Set((eff["packageSchemes"] as? [String]) ?? ["rootless"])
         debPattern = (project == nil ? eff["outputPattern-deb"] as? String : DylixProjectStore.manifest(at: project!.root)["outputPattern-deb"] as? String) ?? ""
         dylibPattern = (project == nil ? eff["outputPattern-dylib"] as? String : DylixProjectStore.manifest(at: project!.root)["outputPattern-dylib"] as? String) ?? ""
@@ -409,6 +420,7 @@ struct DylixBuildPreferencesView: View {
             defaults.set(cxxStandard, forKey: "StudioCxxStandard")
             defaults.set(exportDeb, forKey: "StudioPackage")
             defaults.set(exportDylib, forKey: "StudioExportDylib")
+            defaults.set(exportIPA, forKey: "StudioExportIPA")
             defaults.set(Array(schemes), forKey: "StudioPackageSchemes")
             defaults.set(debPattern, forKey: "StudioOutputPattern-deb")
             defaults.set(dylibPattern, forKey: "StudioOutputPattern-dylib")
@@ -420,6 +432,7 @@ struct DylixBuildPreferencesView: View {
             manifest["package"] = exportDeb
             manifest["exportDylib"] = exportDylib
         }
+        manifest["exportIPA"] = exportIPA
         if !inheritSchemes {
             manifest["packageSchemes"] = Array(schemes)
         } else {
@@ -468,27 +481,17 @@ struct DylixBuildPreferencesView: View {
 
     // MARK: - SDK availability
 
-    /// Mirrors TMCSDKIsInstalled(bundle, caches, version); 26.0 is checked
-    /// through DylixSDK26Installer (G-5). 16.4 counts as installed when the
-    /// SDK zip is in the bundle (scripts/build.py packages
-    /// DylixResources/SDK as SDK.zip + SDKResource.plist; the former
-    /// DylixSDKs/iPhoneOS16.4.sdk duplicate was removed 2026-11-11, so
-    /// there is no iPhoneOS16.4.sdk resource in the bundle to look for).
+    /// 26.0 的可用性判据：已解压安装或已校验的下载包都算可选。
     static func sdk26IsAvailable(installed: Bool, verifiedArchive: Bool) -> Bool {
         installed || verifiedArchive
     }
 
+    /// 交给 DylixCore 注册表判定（TMCSDKIsAvailable）：16.4 随包内嵌即就绪；
+    /// 其余按需下载版本需已解压（<stem>Installed 内 .complete 标记）或已下载
+    /// 并校验；未知版本一律不可选。
     private func isSDKInstalled(_ version: String) -> Bool {
-        if version == "16.4" {
-            return Bundle.main.url(forResource: "SDK", withExtension: "zip") != nil
-        }
-        if version == "26.0" {
-            // Match the build path: both an extracted install and a verified
-            // pinned ZIP are selectable. The build worker extracts the ZIP.
-            return Self.sdk26IsAvailable(installed: DylixSDK26Installer.isInstalled,
-                                         verifiedArchive: DylixPinnedResourceStore.shared.verifiedPath(for: "sdk26") != nil)
-        }
-        return false
+        let cacheRoot = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first ?? NSTemporaryDirectory()
+        return TMCSDKIsAvailable(Bundle.main, cacheRoot, version)
     }
 }
 

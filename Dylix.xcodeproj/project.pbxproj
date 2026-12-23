@@ -635,6 +635,7 @@
 		FAAD74CB35537788C144C8EA /* ArchiveImport.m in Sources */ = {isa = PBXBuildFile; fileRef = AB1C221A990C98C17F59CE29 /* ArchiveImport.m */; };
 		A7603AD7631FCC2B741AFBF6 /* CompatibilityRepair.m in Sources */ = {isa = PBXBuildFile; fileRef = D92C1A78591FB9D303603FF5 /* CompatibilityRepair.m */; };
 		951964FDD1045CD5C6CF345F /* DebPackage.m in Sources */ = {isa = PBXBuildFile; fileRef = 56CF8184DC8D5F6C5EAA0CB0 /* DebPackage.m */; };
+		E5A0B0012F8000000000B001 /* AppPackage.m in Sources */ = {isa = PBXBuildFile; fileRef = E5A0B0032F8000000000B003 /* AppPackage.m */; };
 		430C09DAF7263C1FD73A7F40 /* DylixCompiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DFF93F4B1C62E3659FC944 /* DylixCompiler.swift */; };
 		E9C04C3BF2B78FC59BE81CF1 /* DylixCompilerController.m in Sources */ = {isa = PBXBuildFile; fileRef = 381AE7FF6D3006C5137E2ACB /* DylixCompilerController.m */; };
 		96D6C0CD6D24632B2EAD2294 /* DylixCompilerEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A00FEDD9982B6BB65791D34 /* DylixCompilerEngine.m */; };
@@ -1634,6 +1635,8 @@
 		D92C1A78591FB9D303603FF5 /* CompatibilityRepair.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CompatibilityRepair.m; sourceTree = "<group>"; };
 		1B990B83EF27D769A3F05B6C /* DebPackage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DebPackage.h; sourceTree = "<group>"; };
 		56CF8184DC8D5F6C5EAA0CB0 /* DebPackage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DebPackage.m; sourceTree = "<group>"; };
+		E5A0B0022F8000000000B002 /* AppPackage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppPackage.h; sourceTree = "<group>"; };
+		E5A0B0032F8000000000B003 /* AppPackage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppPackage.m; sourceTree = "<group>"; };
 		C5D093EF04ABBCFBAC6BD8DF /* DylibSignature.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DylibSignature.h; sourceTree = "<group>"; };
 		B0DFF93F4B1C62E3659FC944 /* DylixCompiler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DylixCompiler.swift; sourceTree = "<group>"; };
 		9B363568D6DB873CC02E7EF8 /* DylixCompilerController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DylixCompilerController.h; sourceTree = "<group>"; };
@@ -3292,6 +3295,8 @@
 		E17EC8FA5DFF6BCA9A727CE8 /* DylixCore */ = {
 			isa = PBXGroup;
 			children = (
+				E5A0B0022F8000000000B002 /* AppPackage.h */,
+				E5A0B0032F8000000000B003 /* AppPackage.m */,
 				39EB47BEB444394D24AB782F /* ArchiveImport.h */,
 				AB1C221A990C98C17F59CE29 /* ArchiveImport.m */,
 				5974FF7259DE816308B6588D /* CompatibilityRepair.h */,
@@ -4829,6 +4834,7 @@
 				43C47084FFE7CA80C8B9E0F5 /* DylixPersonaStore.swift in Sources */,
 				053FF9A1E843544AE6B72C44 /* DylixSettingsView.swift in Sources */,
 				FAAD74CB35537788C144C8EA /* ArchiveImport.m in Sources */,
+				E5A0B0012F8000000000B001 /* AppPackage.m in Sources */,
 				A7603AD7631FCC2B741AFBF6 /* CompatibilityRepair.m in Sources */,
 				951964FDD1045CD5C6CF345F /* DebPackage.m in Sources */,
 				430C09DAF7263C1FD73A7F40 /* DylixCompiler.swift in Sources */,

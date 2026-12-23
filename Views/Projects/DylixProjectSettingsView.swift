@@ -163,7 +163,7 @@ struct DylixProjectSettingsView: View {
                 return "\(key) 只能包含字符串"
             }
         }
-        for key in ["name", "productName", "prefixHeader", "optimization", "logosGenerator", "sdkVersion", "deploymentTarget", "cxxStandard", "outputPattern-deb", "outputPattern-dylib"] {
+        for key in ["name", "productName", "prefixHeader", "optimization", "logosGenerator", "sdkVersion", "deploymentTarget", "cxxStandard", "outputPattern-deb", "outputPattern-dylib", "outputPattern-ipa"] {
             if manifest[key] != nil, !(manifest[key] is String) { return "\(key) 应为字符串" }
         }
         if let schemes = manifest["packageSchemes"] as? [String] {
@@ -175,7 +175,7 @@ struct DylixProjectSettingsView: View {
         if let name = manifest["name"] as? String, !DylixProjectStore.isValidName(name) {
             return "项目名称不应包含路径字符"
         }
-        for key in ["package", "exportDylib", "collectErrors", "objcArc"] {
+        for key in ["package", "exportDylib", "exportIPA", "collectErrors", "objcArc"] {
             if manifest[key] != nil, !(manifest[key] is Bool) { return "\(key) 应为布尔值" }
         }
         return nil

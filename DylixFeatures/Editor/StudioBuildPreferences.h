@@ -9,6 +9,7 @@
 @property NSString *root;
 @property BOOL exportDylib;
 @property BOOL exportDeb;
+@property BOOL exportIPA;
 @property BOOL inheritOutput;
 @property BOOL inheritSchemes;
 @property NSArray<UISwitch *> *schemeSwitches;

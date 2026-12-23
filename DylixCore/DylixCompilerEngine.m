@@ -16,6 +16,7 @@
 #import "DylibSignature.h"
 #import "SDKResources.h"
 #import "DebPackage.h"
+#import "AppPackage.h"
 #import "PackageLinking.h"
 #import "OutputNaming.h"
 #import "ArchiveImport.h"
@@ -246,7 +247,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
         NSString *sdkVersion=sdkSettings[@"sdkVersion"],*minimum=sdkSettings[@"deploymentTarget"];
         NSString *sdk=sdkSettings?TMCPrepareSelectedSDK(NSBundle.mainBundle,NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject,sdkVersion,&sdkError):nil;
         NSString *cppSDK=sdk;
-        if(sdk&&[sdkVersion isEqual:@"26.0"]){for(NSString *source in projectSources)if([@[@"mm",@"cpp"] containsObject:source.pathExtension.lowercaseString]){cppSDK=TMCPrepareSelectedSDK(NSBundle.mainBundle,NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject,@"16.4",&sdkError);if(!cppSDK)sdk=nil;else TMCLog(log,"C++ standard library headers: SDK 16.4 compatibility set for Clang 14 (platform headers/linker stubs remain SDK 26.0)\n");break;}}
+        if(sdk&&![sdkVersion isEqual:@"16.4"]){for(NSString *source in projectSources)if([@[@"mm",@"cpp"] containsObject:source.pathExtension.lowercaseString]){cppSDK=TMCPrepareSelectedSDK(NSBundle.mainBundle,NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject,@"16.4",&sdkError);if(!cppSDK)sdk=nil;else TMCLog(log,"C++ standard library headers: SDK 16.4 compatibility set for Clang 14 (platform headers/linker stubs remain SDK %s)\n",sdkVersion.UTF8String);break;}}
         if(!sdk){
             TMCLog(log,"BUILD FAILED — SDK: %s\n",sdkError.localizedDescription.UTF8String);
             NSDictionary *failure=@{@"success":@NO,@"execution":@"embedded iOS frameworks",@"error":sdkError.localizedDescription?:@"SDK preparation failed",@"commands":@[],@"startedAt":@(startedAt),@"finishedAt":@(NSDate.date.timeIntervalSince1970)};
@@ -271,8 +272,12 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
         NSArray *packageSchemes=config[@"packageSchemes"];BOOL multipleSchemes=[config[@"package"] boolValue]&&packageSchemes.count>1;NSString *packageScheme=TMCPackageScheme(config,packageControl);NSString *cpu=[config[@"cpuArchitecture"] isEqual:@"arm64e"]?@"arm64e":@"arm64";
         NSDictionary *namingContext=TMCOutputContext(projectDirectory,tweakName,[NSDate dateWithTimeIntervalSince1970:startedAt]);
         NSError *namingError=nil;NSString *dylibName=TMCOutputFilename(dylibPattern,@"dylib",namingContext,&namingError);NSString *debName=[config[@"package"] boolValue]?TMCOutputFilename(debPattern,@"deb",namingContext,&namingError):@"unused.deb";
+        // 未签名 IPA：勾选 exportIPA 后额外产出；模板键 outputPattern-ipa 默认 <name>.ipa。
+        BOOL exportIPA=[config[@"exportIPA"] boolValue];
+        NSString *ipaName=exportIPA?TMCOutputFilename(config[@"outputPattern-ipa"],@"ipa",namingContext,&namingError):nil;
+        NSDictionary *appMetadata=exportIPA?TMCAppBundleMetadata(config,tweakName,minimum):nil;
         if(multipleSchemes&&[config[@"package"] boolValue]){debName=TMCVariantOutputFilename(debPattern,@"deb",namingContext,packageSchemes,packageScheme,&namingError);}
-        if(!dylibName||!debName){
+        if(!dylibName||!debName||(exportIPA&&!ipaName)){
             TMCLog(log,"output naming error: %s\n",namingError.localizedDescription.UTF8String);TMCLog(log,"BUILD FAILED — output naming; duration=%.2fs\n",NSProcessInfo.processInfo.systemUptime-startedUptime);fflush(log);fclose(input);fclose(log);
             NSDictionary *failure=@{@"execution":@"embedded iOS frameworks",@"success":@NO,@"commands":@[],@"outputNamingError":namingError.localizedDescription?:@"文件名模板有误",@"startedAt":@(startedAt),@"finishedAt":@(NSDate.date.timeIntervalSince1970),@"durationSeconds":@(NSProcessInfo.processInfo.systemUptime-startedUptime)};
             [[NSJSONSerialization dataWithJSONObject:failure options:NSJSONWritingPrettyPrinted error:nil] writeToFile:[build stringByAppendingPathComponent:@"report.json"] atomically:YES];
@@ -299,7 +304,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
             // SDK 26 target autodetection differs from embedded Clang 14. Declare
             // our actual iOS device platform explicitly. SubFrameworks holds
             // UIUtilities headers imported by the SDK's UIKit public headers.
-            if([sdkVersion isEqual:@"26.0"])[arguments addObjectsFromArray:@[@"-DTARGET_OS_IPHONE=1",@"-DTARGET_OS_IOS=1",@"-DTARGET_OS_MAC=1",@"-DTARGET_OS_OSX=0",@"-DTARGET_OS_MACCATALYST=0",@"-F",[sdk stringByAppendingPathComponent:@"System/Library/SubFrameworks"]]];
+            if(![sdkVersion isEqual:@"16.4"])[arguments addObjectsFromArray:@[@"-DTARGET_OS_IPHONE=1",@"-DTARGET_OS_IOS=1",@"-DTARGET_OS_MAC=1",@"-DTARGET_OS_OSX=0",@"-DTARGET_OS_MACCATALYST=0",@"-F",[sdk stringByAppendingPathComponent:@"System/Library/SubFrameworks"]]];
             [arguments addObjectsFromArray:@[@"-I", [originalSources[index] stringByDeletingLastPathComponent], @"-I", inputSource.stringByDeletingLastPathComponent, @"-internal-isystem", [sdk stringByAppendingPathComponent:@"usr/include/libxml2"]]];
             for (NSString *relative in config[@"includeDirectories"]) {
                 NSString *path = [relative isEqualToString:@"."] ? projectDirectory : projectPath(projectDirectory, relative);
@@ -408,8 +413,35 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
           }
           report[@"success"]=@(allPassed&&packages.count==packageSchemes.count&&packages.count>0);
         }
+        // 未签名 IPA：dylib 链接与 deb 打包之后，用同一批对象另外链接一次 arm64
+        // 可执行文件（-execute -e _main），按工程配置组装 <name>.app，再写成
+        // Payload/<name>.app 的 IPA。dylib / deb 的既有产物与判定不受影响。
+        if(exportIPA&&toolSuccess&&[report[@"success"] boolValue]){NSError *ipaError=nil;BOOL ipaOK=YES;
+          NSString *stage=[build stringByAppendingPathComponent:@".app-stage"];
+          [NSFileManager.defaultManager createDirectoryAtPath:stage withIntermediateDirectories:YES attributes:nil error:nil];
+          NSString *stagedExecutable=[stage stringByAppendingPathComponent:appMetadata[@"executable"]];
+          NSMutableArray *appLink=[@[@"ld64.lld",@"-execute",@"-e",@"_main",@"-arch",cpu,@"-platform_version",@"ios",minimum,sdkVersion,@"-syslibroot",sdk,@"-lSystem",@"-lobjc",@"-lc++",@"-framework",@"Foundation",@"-framework",@"UIKit",@"-F",vendorFrameworks,@"-rpath",@"@executable_path/Frameworks",@"-adhoc_codesign"] mutableCopy];
+          for(NSString *framework in config[@"frameworks"])[appLink addObjectsFromArray:@[@"-framework",framework]];
+          for(NSString *library in config[@"libraries"])[appLink addObject:[@"-l" stringByAppendingString:library]];
+          [appLink addObjectsFromArray:objects];
+          [appLink addObjectsFromArray:@[@"-o",stagedExecutable]];
+          TMCLog(log,"\n未签名 IPA：链接可执行文件 %s\n",appMetadata[@"executable"].UTF8String);
+          TMCLog(log,"$ %s\n",[appLink componentsJoinedByString:@" "].UTF8String);
+          int appStatus=runTool(appLink,input,log);TMCLog(log,"exit=%d\n",appStatus);
+          [results addObject:@{@"command":[appLink componentsJoinedByString:@" "],@"exit":@(appStatus),@"stage":@"link-app",@"source":@"all objects"}];
+          NSString *bundlePath=nil;
+          if(appStatus==0)ipaOK=TMCAssembleAppBundle(build,stagedExecutable,appMetadata,config,projectDirectory,&bundlePath,log,&ipaError);
+          else ipaError=[NSError errorWithDomain:@"Dylix.AppPackage" code:10 userInfo:@{NSLocalizedDescriptionKey:@"可执行文件链接失败，未生成 IPA"}];
+          if(ipaOK){NSString *ipaPath=[build stringByAppendingPathComponent:ipaName];ipaOK=TMCWriteIPA(bundlePath,ipaPath,&ipaError);
+            if(ipaOK){NSData *ipa=[NSData dataWithContentsOfFile:ipaPath];self.lastPackage=ipaPath;[namedArtifacts addObject:ipaName];report[@"ipaArtifact"]=ipaName;
+              TMCLog(log,"未签名 IPA 已生成：%s（%lu 字节）\n",ipaName.UTF8String,(unsigned long)ipa.length);}}
+          // .app 与暂存目录只是中间产物，写完 IPA 后清理，避免构建目录重复占用空间。
+          [NSFileManager.defaultManager removeItemAtPath:stage error:nil];
+          if(bundlePath)[NSFileManager.defaultManager removeItemAtPath:bundlePath error:nil];
+          if(!ipaOK){report[@"success"]=@NO;report[@"ipaError"]=ipaError.localizedDescription?:@"IPA 打包失败";report[@"packageError"]=report[@"ipaError"];TMCLog(log,"IPA 打包失败：%s\n",[report[@"ipaError"] UTF8String]);}
+        }
         if(packages.count)report[@"package"]=packages.firstObject;report[@"packages"]=packages;report[@"variants"]=variantReports;report[@"packageSchemes"]=packageSchemes;
-        report[@"outputNaming"]=@{@"debPattern":debPattern,@"dylibPattern":dylibPattern,@"context":namingContext,@"dylib":dylibName,@"deb":debName};
+        report[@"outputNaming"]=@{@"debPattern":debPattern,@"dylibPattern":dylibPattern,@"ipaPattern":config[@"outputPattern-ipa"]?:@"",@"context":namingContext,@"dylib":dylibName,@"deb":debName,@"ipa":ipaName?:@""};
         if(self.cancelRequested){report[@"success"]=@NO;report[@"packageError"]=@"构建已取消；保留检查点供重新审批后续跑。";}
         report[@"cancelled"]=@(self.cancelRequested);report[@"checkpoint"]=@"checkpoint.json";
         report[@"provenance"]=provenance;

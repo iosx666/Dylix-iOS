@@ -23,6 +23,11 @@ struct DylixAboutView: View {
         return "\(machine) / \(UIDevice.current.systemVersion)"
     }
 
+    /// 可编译的 SDK 版本，来自 DylixCore 注册表（不再写死）。
+    private func sdkVersions(joinedBy separator: String) -> String {
+        (TMCSupportedSDKVersions() ?? []).joined(separator: separator)
+    }
+
     private struct ThirdPartyComponent: Decodable, Identifiable {
         let name: String
         let license: String
@@ -47,7 +52,7 @@ struct DylixAboutView: View {
             Section("Dylix") {
                 LabeledContent("版本", value: versionString + " · 开源版")
                 LabeledContent("作者", value: "Xuegao")
-                LabeledContent("本机工具链", value: "Clang / LLD 14 · Perl 5.34.0 · SDK 16.4 / 26.0")
+                LabeledContent("本机工具链", value: "Clang / LLD 14 · Perl 5.34.0 · SDK " + sdkVersions(joinedBy: " / "))
             }
             Section("功能与使用") {
                 NavigationLink("软件功能说明") {
@@ -65,7 +70,7 @@ struct DylixAboutView: View {
             }
             Section("工具链与本机") {
                 LabeledContent("Clang / LLD", value: "14 / 14")
-                LabeledContent("SDK / Perl", value: "16.4、26.0 / 5.34.0")
+                LabeledContent("SDK / Perl", value: sdkVersions(joinedBy: "、") + " / 5.34.0")
                 LabeledContent("设备 / 系统", value: deviceLine)
             }
             Section("项目许可证") {

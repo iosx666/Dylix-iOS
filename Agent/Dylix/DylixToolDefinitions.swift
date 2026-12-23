@@ -126,6 +126,9 @@ struct DylixToolContext {
 // MARK: - Param helpers
 
 enum DylixToolDefinitions {
+    /// 可编译的 SDK 版本，与 DylixCore 的 SDK 注册表同源。
+    static var supportedSDKVersions: [String] { TMCSupportedSDKVersions() ?? [] }
+
     static func s(_ description: String, enumValues: [String]? = nil) -> AgentToolParam {
         AgentToolParam(type: .string, description: description, enumValues: enumValues)
     }
@@ -409,7 +412,7 @@ extension DylixToolDefinitions {
         name: "propose_build_settings",
         description: "Change SDK, minimum OS, C++ standard or symbolPolicy (auto: strip release, retain debug copy; keep: full symbols) by merging into current config; preserves all other fields. cxxStandard supports c++98/gnu++98, c++11/gnu++11, c++14/gnu++14, c++17/gnu++17, c++20/gnu++20. Respect an explicit Makefile -std setting; use GNU dialect when source syntax requires GNU extensions (for example typeof). Returns proposal_id; apply_approved_patch then build_project. Does not change global defaults.",
         parameters: [
-            "sdkVersion": s("SDK version, e.g. 16.4 or 26.0."),
+            "sdkVersion": s("SDK version, e.g. \(supportedSDKVersions.joined(separator: ", ")).", enumValues: supportedSDKVersions),
             "deploymentTarget": s("Minimum OS version, e.g. 15.0."),
             "cxxStandard": s("C++ standard, e.g. c++17 or gnu++17."),
             "symbolPolicy": s("Symbol policy.", enumValues: ["auto", "keep"]),

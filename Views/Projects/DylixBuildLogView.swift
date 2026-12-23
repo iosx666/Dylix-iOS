@@ -18,7 +18,7 @@
 //    files). Summary rows: 项目 / 状态 ("构建通过 · 运行待验证" / "构建失败，
 //    请查看日志和报告" / "构建报告缺失" / "暂无构建结果") / 方案·优化 /
 //    编译器·SDK / 开始时间 / 完成时间 / 构建耗时 / 文件合计 (or 报告修改时间).
-//    Files sorted dylib first, then deb, then name; text files ≤ 2 MB open in
+//    Files sorted dylib first, then deb, then ipa, then name; text files ≤ 2 MB open in
 //    the text viewer, others share. report.json carries provenance.
 //  - Diagnostics (StudioEditor diagnostics): lines with error:/warning: in
 //    build.log, parsed as file:line:column, tap jumps into the editor.
@@ -381,9 +381,9 @@ struct DylixBuildResultsView: View {
             }
         }
         found.sort {
-            let order = ["dylib", "deb"]
-            let l = order.firstIndex(of: $0.name.pathExtension.lowercased()) ?? 2
-            let r = order.firstIndex(of: $1.name.pathExtension.lowercased()) ?? 2
+            let order = ["dylib", "deb", "ipa"]
+            let l = order.firstIndex(of: $0.name.pathExtension.lowercased()) ?? 3
+            let r = order.firstIndex(of: $1.name.pathExtension.lowercased()) ?? 3
             if l != r { return l < r }
             return $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }

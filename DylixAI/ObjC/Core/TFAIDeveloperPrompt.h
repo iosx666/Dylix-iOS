@@ -29,7 +29,7 @@ static inline NSDictionary *TFAIDevelopmentGuide(NSDictionary *arguments, NSErro
        "以headers指南核实的声明为依据，先检查现有.x/.xm、Makefile、过滤plist与初始化入口。Objective-C++语法和C++依赖使用.xm，避免把C++代码放入.m。%hook仅填写实际类名，区分类方法与实例方法，完整保留selector、返回值、参数及ABI；优先%orig保留原行为，不凭名称猜测方法用途。\n"
        "%ctor只做一次初始化；延迟加载镜像或可选类用分组和运行时存在检查，再决定%init。UI更新回到主线程，避免重复添加视图、约束和手势；delegate/block引用关注weak/strong与生命周期，方法观察日志应限频且可关闭。添加属性不等同于真实ivar，MSHookIvar需声明和布局证据。编译通过后分别验证开关、原路径与空状态；不把静态头文件当成动态调用证明。",
       @"build":@"【本机构建与诊断】\n"
-       "Dylix在iPhone/iPad进程内调用LLVM/Clang 14、ld64.lld、Perl/Logos、iOS SDK及libgit2。普通未越狱设备也可编译；本机没有完整Theos shell、make、brew、apt、xcodebuild、模拟器或执行新生成二进制的入口。内置SDK为16.4和26.0，MobileCompiler.json的sdkVersion和deploymentTarget可覆盖全局；最低版本15.0且不得高于SDK。SDK26配合Clang14使用16.4的C++标准库兼容头文件。新API需@available判断。系统版本不等于目标SDK或最低部署版本。\n"
+       "Dylix在iPhone/iPad进程内调用LLVM/Clang 14、ld64.lld、Perl/Logos、iOS SDK及libgit2。普通未越狱设备也可编译；本机没有完整Theos shell、make、brew、apt、xcodebuild、模拟器或执行新生成二进制的入口。SDK可按需安装，16.4/26.0/27.3是否可用以本机实际安装状态为准，未安装不能声称可编译；MobileCompiler.json的sdkVersion和deploymentTarget可覆盖全局；最低版本15.0且不得高于SDK。SDK26配合Clang14使用16.4的C++标准库兼容头文件。新API需@available判断。系统版本不等于目标SDK或最低部署版本。\n"
        "先用read_project_config读取MobileCompiler.json，用read_file读取Makefile、control、过滤plist及相关源码。Makefile解析只覆盖软件支持的语法，不假定支持任意脚本或子工程。检查sources、头文件路径、Framework/Library、强制包含、ARC、C/C++标准、CPU及部署版本；尊重现有配置。\n"
        "区分.c/.cpp/.m/.mm和Logos .x/.xm；核对预处理语言、%hook/%orig/%ctor/%group及初始化时机。SDK头文件缺失先查SDK与依赖，避免生成空声明或吞异常掩盖错误。\n"
        "propose_patch/propose_config_change/propose_build_settings只生成提案；用返回的proposal_id调用apply_approved_patch进入批准流程。配置提案按schema提供完整配置；create_file父目录须存在。应用后build_project，再读read_diagnostics及list_artifacts的inspectionError。结合IPS、符号、调用栈与源码定位崩溃，避免以-O0/-O2单独断定原因。编译成功不代表注入或运行成功。",
