@@ -67,21 +67,24 @@ workflows:
     environment:
       xcode: latest
       vars:
-        # build_ish.py 需要 LLVM 的 ld.lld（guest ELF 链接器），用 Homebrew 的 llvm 提供
-        DYLIX_LLD: /opt/homebrew/opt/llvm/bin/ld.lld
+        # build_ish.py 需要 LLVM 的 ld.lld（guest ELF 链接器）；新版 Homebrew 已把 lld 拆成独立 formula
+        DYLIX_LLD: /opt/homebrew/opt/lld/bin/ld.lld
     scripts:
       - name: 安装构建依赖
         script: |
           set -e
-          brew install meson ninja libarchive zip llvm
+          brew install meson ninja libarchive zip lld
           if [ ! -d "$HOME/.cargo" ]; then
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
           fi
           export PATH="$HOME/.cargo/bin:$PATH"
           rustup target add aarch64-apple-ios x86_64-apple-ios aarch64-apple-darwin
           echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$CM_ENV"
+          LLD="$(brew --prefix lld)/bin/ld.lld"
+          command -v ld.lld >/dev/null || LLD="$(command -v ld.lld || echo "$LLD")"
+          echo "DYLIX_LLD=$LLD" >> "$CM_ENV"
           command -v meson ninja
-          "$DYLIX_LLD" --version
+          "$LLD" --version
       - name: 生成 Mac 侧资源
         script: |
           set -e
