@@ -56,21 +56,10 @@ enum DylixSDK26Installer {
         return caches.appendingPathComponent("TweakForgeSDK").appendingPathComponent(digest).path
     }
 
-    /// True when the marker file equals the digest and the SDK's
-    /// `usr/include/stdio.h` exists (either location).
+    /// 随包 ZIP 或已完成解压的 26.0 都视为可用，无需再次下载。
     static var isInstalled: Bool {
-        for root in [installedRoot, legacyRoot].compactMap({ $0 }) {
-            let marker = (root as NSString).appendingPathComponent(".complete")
-            let header = (root as NSString).appendingPathComponent("usr/include/stdio.h")
-            let settingsPath = (root as NSString).appendingPathComponent("SDKSettings.plist")
-            let version = (NSDictionary(contentsOfFile: settingsPath)?["Version"] as? String)
-            if (try? String(contentsOfFile: marker, encoding: .utf8)) == digest,
-               version == "26.0",
-               FileManager.default.fileExists(atPath: header) {
-                return true
-            }
-        }
-        return false
+        let cacheRoot = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first ?? NSTemporaryDirectory()
+        return TMCSDKIsInstalled(Bundle.main, cacheRoot, "26.0")
     }
 
     /// Install the closure into the batch queue (idempotent).
