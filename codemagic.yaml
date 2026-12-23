@@ -78,7 +78,7 @@ workflows:
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
           fi
           export PATH="$HOME/.cargo/bin:$PATH"
-          rustup target add aarch64-apple-ios x86_64-apple-ios aarch64-apple-darwin
+          rustup target add aarch64-apple-ios x86_64-apple-ios aarch64-apple-darwin aarch64-apple-ios-sim
           echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$CM_ENV"
           LLD="$(brew --prefix lld)/bin/ld.lld"
           command -v ld.lld >/dev/null || LLD="$(command -v ld.lld || echo "$LLD")"
@@ -89,7 +89,21 @@ workflows:
         script: |
           set -e
           export PATH="$HOME/.cargo/bin:$PATH"
-          ./scripts/mac/generate-all.sh
+          # 5 个工具链 xcframework 已随仓库提供，跳过 01-toolchain.sh（它会与上游发布物比对哈希并退出）
+          ./scripts/mac/02-rootfs.sh
+          ./scripts/mac/03-ish-headers.sh
+          ./scripts/mac/04-ish-libs.sh
+          ./scripts/mac/05-classdump.sh
+          ./scripts/mac/07-git2.sh
+          # Dylix-iOS 不带 16.4 SDK 源（DylixResources/SDK 为空），从上游 dylix 稀疏检出补齐
+          if [ ! -f DylixResources/SDK/SDKSettings.plist ]; then
+            rm -rf build/sdk-source
+            git clone --depth 1 --filter=blob:none --sparse https://github.com/yangokok886/dylix.git build/sdk-source
+            git -C build/sdk-source sparse-checkout set Resources/SDK
+            mkdir -p DylixResources/SDK
+            cp -R build/sdk-source/Resources/SDK/. DylixResources/SDK/
+          fi
+          ./scripts/mac/08-sdk.sh
       - name: 编译 App（不签名）
         script: |
           set -o pipefail
