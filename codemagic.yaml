@@ -1,0 +1,52 @@
+workflows:
+  package-sdk:
+    name: Package iOS SDK
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        SDK_VERSION: "27.3"
+    scripts:
+      - name: 定位 iPhoneOS SDK
+        script: |
+          set -e
+          SDK=""
+          for APP_PATH in /Applications/Xcode*.app; do
+            [ -d "$APP_PATH" ] || continue
+            CANDIDATE="$APP_PATH/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS${SDK_VERSION}.sdk"
+            if [ -d "$CANDIDATE" ]; then SDK="$CANDIDATE"; break; fi
+          done
+          if [ -z "$SDK" ]; then
+            echo "镜像里没有 iPhoneOS${SDK_VERSION}.sdk，尝试下载平台组件"
+            sudo xcodebuild -downloadPlatform iOS -buildVersion "$SDK_VERSION" || true
+            for APP_PATH in /Applications/Xcode*.app; do
+              [ -d "$APP_PATH" ] || continue
+              CANDIDATE="$APP_PATH/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS${SDK_VERSION}.sdk"
+              if [ -d "$CANDIDATE" ]; then SDK="$CANDIDATE"; break; fi
+            done
+          fi
+          if [ -z "$SDK" ]; then
+            echo "找不到 iOS ${SDK_VERSION} SDK；可用版本："
+            ls -d /Applications/Xcode*.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/*.sdk 2>/dev/null || true
+            exit 1
+          fi
+          echo "SDK_PATH=$SDK" >> "$CM_ENV"
+          echo "使用 $SDK"
+          /usr/libexec/PlistBuddy -c 'Print :Version' "$SDK/SDKSettings.plist" || true
+      - name: 打包 SDK 归档
+        script: ./scripts/mac/09-sdk27.sh "$SDK_PATH"
+      - name: 输出下载项
+        script: |
+          python3 -c "import json;rows=json.load(open('DylixResources/DownloadResources.json'));print(json.dumps([r for r in rows if r['id']=='sdk27'],ensure_ascii=False,indent=2))"
+    artifacts:
+      - build/sdk27-*.zip
+      - build/sdk-bundle/SDK27Resource.plist
+      - DylixResources/DownloadResources.json
+    publishing:
+      email:
+        recipients:
+          - $CM_BUILD_BY_EMAIL
+        notify:
+          success: true
+          failure: true
