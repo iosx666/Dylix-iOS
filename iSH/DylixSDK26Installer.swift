@@ -171,3 +171,41 @@ enum DylixSDK26Installer {
         }
     }
 }
+
+/// 27.2 复用 DylixCore 的统一下载、哈希校验、解压和安装标记实现。
+enum DylixSDK27Installer {
+    static let didInstallNotification = Notification.Name("DylixSDK27DidInstall")
+
+    static var isInstalled: Bool {
+        let cacheRoot = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first ?? NSTemporaryDirectory()
+        return TMCSDKIsInstalled(Bundle.main, cacheRoot, "27.2")
+    }
+
+    static func configure() {
+        DylixToolBatch.shared.installSDK27 = { completion in
+            install(completion: completion)
+        }
+    }
+
+    static func install(completion: @escaping (Result<Void, Error>) -> Void) {
+        Task.detached(priority: .userInitiated) {
+            do {
+                // GitHub Release 会跳转 CDN；先走支持跳转且固定哈希的 Swift 下载器，
+                // 再让 DylixCore 从同一缓存目录取包、校验并解压。
+                _ = try await DylixPinnedResourceStore.shared.fetch("sdk27") { _ in }
+                let cacheRoot = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first ?? NSTemporaryDirectory()
+                var failure: NSError?
+                let path = TMCPrepareSelectedSDK(Bundle.main, cacheRoot, "27.2", &failure)
+                guard path != nil else {
+                    throw failure ?? NSError(domain: "Dylix.SDK27", code: 1, userInfo: [NSLocalizedDescriptionKey: "iOS 27.2 SDK 安装失败，请重试。"])
+                }
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: didInstallNotification, object: nil)
+                }
+                completion(.success(()))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+    }
+}
