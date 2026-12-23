@@ -12,7 +12,7 @@ static NSDictionary *Fields(void){return @{
  @"editorFontSize":@{@"type":@"integer",@"enum":@[@12,@14,@16,@18,@20]},
  @"symbolPolicy":@{@"type":@"string",@"enum":@[@"auto",@"keep"],@"description":@"auto strips release symbols, preserves full debug copy; -O0 stays unstripped. keep exports full symbols."},
  @"optimization":@{@"type":@"string",@"enum":@[@"debug",@"release-size",@"release-speed",@"-O0",@"-O1",@"-O2",@"-O3",@"-Os",@"-Oz"]},
- @"sdkVersion":@{@"type":@"string",@"enum":@[@"16.4",@"26.0",@"27.3"]},
+ @"sdkVersion":@{@"type":@"string",@"enum":@[@"16.4",@"26.0",@"27.2"]},
  @"deploymentTarget":@{@"type":@"string"},
  @"exportDeb":@{@"type":@"boolean"},@"exportDylib":@{@"type":@"boolean"},
  @"webEnabled":@{@"type":@"boolean"},@"audioBackgroundEnabled":@{@"type":@"boolean"}};}

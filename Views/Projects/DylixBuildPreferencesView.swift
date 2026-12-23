@@ -312,7 +312,7 @@ struct DylixBuildPreferencesView: View {
         case .deployment:
             var rows: [(String, String?)] = []
             if project != nil { rows.append(("跟随全局", nil)) }
-            for value in ["15.0", "16.0", "16.4", "17.0", "18.0", "26.0", "27.3"] {
+            for value in ["15.0", "16.0", "16.4", "17.0", "18.0", "26.0", "27.2"] {
                 if value.compare(sdkVersion, options: .numeric) != .orderedDescending {
                     rows.append(("iOS \(value)", value))
                 }

@@ -1,6 +1,6 @@
 name: Package iOS SDK
 
-# 在带 Xcode 的 macOS runner 上打出可选 iOS SDK 归档（默认 27.3）。
+# 在带 Xcode 的 macOS runner 上打出可选 iOS SDK 归档（默认 27.2）。
 # 产物：sdk27-<sha16>.zip（上传 dylib.cn）、SDK27Resource.plist、更新后的 DownloadResources.json。
 # 用法：Actions → Package iOS SDK → Run workflow。
 
@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "要打包的 iOS SDK 版本（如 27.3）"
+        description: "要打包的 iOS SDK 版本（如 27.2）"
         type: string
-        default: "27.3"
+        default: "27.2"
       runner:
         description: "runner 标签（需自带或用 -downloadPlatform 可获取该 SDK）"
         type: string

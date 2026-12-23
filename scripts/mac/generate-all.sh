@@ -29,11 +29,11 @@ run_step "6 REipa 静态库 (build/classdump-*/)"   scripts/mac/05-classdump.sh
 run_step "7 libgit2 静态库 (build/git-*/)"        scripts/mac/07-git2.sh
 run_step "8 内置 SDK bundle (build/sdk-bundle/)"     scripts/mac/08-sdk.sh
 
-# 9 为可选项：iOS 27.3 归档来自 Xcode 自带 SDK，不是每台机器都有，未指定时跳过
+# 9 为可选项：iOS 27.2 归档来自 Xcode 自带 SDK，不是每台机器都有，未指定时跳过
 if [ -n "${DYLIX_SDK_27:-}" ]; then
-    run_step "9 可选 SDK 27.3 归档 (build/sdk27-*)"  scripts/mac/09-sdk27.sh "$DYLIX_SDK_27"
+    run_step "9 可选 SDK 27.2 归档 (build/sdk27-*)"  scripts/mac/09-sdk27.sh "$DYLIX_SDK_27"
 else
-    RESULTS+=("SKIP 9 可选 SDK 27.3 — 设置 DYLIX_SDK_27 指向 iPhoneOS27.3.sdk 后重跑")
+    RESULTS+=("SKIP 9 可选 SDK 27.2 — 设置 DYLIX_SDK_27 指向 iPhoneOS27.2.sdk 后重跑")
 fi
 
 echo ""

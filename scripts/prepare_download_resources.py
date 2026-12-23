@@ -25,7 +25,7 @@ def prepare(stage=None):
         ('developer-tools', '开发工具', ROOT / 'DylixResources/iSH/developer-tools.tar'),
         ('reverse-tools', '逆向分析工具', ROOT / 'DylixResources/iSH/reverse-tools.tar'),
         ('sdk26', 'iOS 26.0 SDK', ROOT / 'build/embedded-SDK26.zip'),
-        ('sdk27', 'iOS 27.3 SDK', ROOT / 'build/embedded-SDK27.zip'),
+        ('sdk27', 'iOS 27.2 SDK', ROOT / 'build/embedded-SDK27.zip'),
     ]:
         row = locked.get(identifier)
         if not row:

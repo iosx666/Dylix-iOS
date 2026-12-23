@@ -1,9 +1,9 @@
 #!/bin/bash
-# 生成物 9：可选 iOS 27.3 SDK 归档 -> build/embedded-SDK27.zip
-#   ./scripts/mac/09-sdk27.sh /Applications/Xcode_27.3.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk
+# 生成物 9：可选 iOS 27.2 SDK 归档 -> build/embedded-SDK27.zip
+#   ./scripts/mac/09-sdk27.sh /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk
 # 产出：build/embedded-SDK27.zip（供打包引用）、build/sdk-bundle/SDK27Resource.plist（随 App 内嵌）、
 #       build/sdk27-<sha16>.zip（上传 dylib.cn 用），并把 sdk27 行登记到 DylixResources/DownloadResources.json。
-# 该步依赖 Xcode 自带 iPhoneOS 27.3 SDK；未传路径时回退到 xcrun 当前选中的 SDK。
+# 该步依赖 Xcode 自带 iPhoneOS 27.2 SDK；未传路径时回退到 xcrun 当前选中的 SDK。
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -20,7 +20,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-VERSION = "27.3"
+VERSION = "27.2"
 IDENTIFIER = "sdk27"
 STEM = "SDK27"
 root = Path.cwd()
@@ -37,7 +37,7 @@ else:
     try:
         current = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
     except Exception:
-        fail("未提供 SDK 路径且 xcrun 不可用；请传入 iPhoneOS27.3.sdk 路径")
+        fail("未提供 SDK 路径且 xcrun 不可用；请传入 iPhoneOS27.2.sdk 路径")
     sdk = Path(current)
 
 settings = sdk / "SDKSettings.plist"
@@ -45,7 +45,7 @@ if not settings.is_file():
     fail(f"缺少 {settings}")
 version = plistlib.loads(settings.read_bytes()).get("Version")
 if str(version) != VERSION:
-    fail(f"SDKSettings.plist Version 应为 {VERSION}，实际 {version!r}（请换 Xcode 27.3 自带的 SDK）")
+    fail(f"SDKSettings.plist Version 应为 {VERSION}，实际 {version!r}（请换 Xcode 27.2 自带的 SDK）")
 if not (sdk / "usr/include/stdio.h").is_file():
     fail(f"SDK 不完整：{sdk}")
 
