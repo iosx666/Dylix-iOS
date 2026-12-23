@@ -69,6 +69,7 @@ actor DylixToolBatch {
     /// `DylixSDK26Installer`" — see `installSDK26Step`. Signature: the
     /// closure receives a completion it must call exactly once.
     nonisolated(unsafe) var installSDK26: ((@escaping (Result<Void, Error>) -> Void) -> Void)?
+    nonisolated(unsafe) var installSDK27: ((@escaping (Result<Void, Error>) -> Void) -> Void)?
 
     private init() {}
 
@@ -87,7 +88,7 @@ actor DylixToolBatch {
     /// installs cause supplied packages to be skipped; if the kit fails,
     /// individual APK installs remain as a fallback.
     static func pending(inventory: [String: DylixToolTiers.InventoryRow],
-                        sdkInstalled: Bool) -> [String] {
+                        sdkInstalled: Bool, sdk27Installed: Bool) -> [String] {
         var ids: [String] = []
         if inventory[DylixToolTiers.developerTools.id]?.installed != true {
             ids.append(DylixToolTiers.developerTools.id)
@@ -99,6 +100,7 @@ actor DylixToolBatch {
             ids.append(DylixToolTiers.reverseTools.id)
         }
         if !sdkInstalled { ids.append("sdk26") }
+        if !sdk27Installed { ids.append("sdk27") }
         return ids
     }
 
@@ -113,7 +115,7 @@ actor DylixToolBatch {
         for key in identifiers {
             guard DylixToolTiers.package(for: key) != nil
                     || DylixToolTiers.archiveTier(for: key) != nil
-                    || key == "sdk26"
+                    || key == "sdk26" || key == "sdk27"
             else { return false }
         }
         // Deduplicate, order-preserved (NSOrderedSet in the original).
@@ -145,18 +147,16 @@ actor DylixToolBatch {
             job.current = key
             jobs[sessionId] = job
 
-            if key == "sdk26" {
+            if key == "sdk26" || key == "sdk27" {
                 if job.started {
-                    // sdk26 runs on a background queue in the original;
-                    // here the injected installer owns its own threading.
-                    // Poll once a second until the job record is cleared
-                    // by `advance` — the installer calls back on completion.
+                    // SDK installers own their threading; poll until the
+                    // completion callback advances the queue.
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                     continue
                 }
                 job.started = true
                 jobs[sessionId] = job
-                installSDK26Step(sessionId: sessionId)
+                installSDKStep(sessionId: sessionId, identifier: key)
                 // The callback advances the queue; loop to the poll branch.
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 continue
@@ -233,9 +233,10 @@ actor DylixToolBatch {
         if let error {
             job.failed += 1
             let identifier = job.items.indices.contains(job.index) ? job.items[job.index] : "工具"
+            let sdkTitle = identifier == "sdk26" ? "iOS 26.0 SDK" : identifier == "sdk27" ? "iOS 27.2 SDK" : identifier
             let title = DylixToolTiers.package(for: identifier)?.title
                 ?? DylixToolTiers.archiveTier(for: identifier)?.title
-                ?? (identifier == "sdk26" ? "iOS 26.0 SDK" : identifier)
+                ?? sdkTitle
             let detail = "\(title)（\(identifier)）：\(error.localizedDescription)"
             job.errors.append(detail)
             job.error = job.errors.joined(separator: "\n\n")
@@ -247,24 +248,8 @@ actor DylixToolBatch {
         jobs[sessionId] = job
     }
 
-    private func installSDK26Step(sessionId: String) {
-        // G-5: injected installer wins; otherwise fall back to the built-in
-        // DylixSDK26Installer (pinned-store download + SHA-256 + extract).
-        // The step only fails with an explicit error when the installer
-        // itself fails — never with "未接入".
-        guard let installer = installSDK26 else {
-            DylixSDK26Installer.install { [weak self] result in
-                Task { [weak self] in
-                    guard let self else { return }
-                    switch result {
-                    case .success: await self.advance(sessionId: sessionId, error: nil)
-                    case .failure(let error): await self.advance(sessionId: sessionId, error: error)
-                    }
-                }
-            }
-            return
-        }
-        installer { [weak self] result in
+    private func installSDKStep(sessionId: String, identifier: String) {
+        let completion: (Result<Void, Error>) -> Void = { [weak self] result in
             Task { [weak self] in
                 guard let self else { return }
                 switch result {
@@ -272,6 +257,13 @@ actor DylixToolBatch {
                 case .failure(let error): await self.advance(sessionId: sessionId, error: error)
                 }
             }
+        }
+        if let installer = identifier == "sdk26" ? installSDK26 : installSDK27 {
+            installer(completion)
+        } else if identifier == "sdk26" {
+            DylixSDK26Installer.install(completion: completion)
+        } else {
+            DylixSDK27Installer.install(completion: completion)
         }
     }
 
