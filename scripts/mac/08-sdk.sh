@@ -64,7 +64,10 @@ with (out / "SDKResource.plist").open("wb") as f:
     plistlib.dump({"version": "16.4", "sha256": digest}, f, fmt=plistlib.FMT_XML, sort_keys=True)
 with (out / "SDK26Resource.plist").open("wb") as f:
     plistlib.dump({"version": "26.0", "sha256": "3671d08c6cc54298517126494b38dab4829fd8235ba240ba913d74a17f71def7"}, f, fmt=plistlib.FMT_XML, sort_keys=True)
+with (out / "SDK27Resource.plist").open("wb") as f:
+    plistlib.dump({"version": "27.2", "sha256": "dfe025db9c736a4f15ee117a536988e7aa517347156b1e75bae5e8d027aba1ae"}, f, fmt=plistlib.FMT_XML, sort_keys=True)
 print(f"OK   {out}/SDK.zip")
 print(f"OK   {out}/SDKResource.plist sha256={digest}")
 print(f"OK   {out}/SDK26Resource.plist")
+print(f"OK   {out}/SDK27Resource.plist")
 PY
