@@ -4135,7 +4135,7 @@
 				E5D1B0000000000000000001 /* SDK.zip in Resources */,
 				E5D1B0000000000000000002 /* SDKResource.plist in Resources */,
 				E5D1B0000000000000000003 /* SDK26Resource.plist in Resources */,
-				E5D1B0000000000000000004 /* SDK27Resource.plist in Resources */,
+				E5D1B0042F9000000000B004 /* SDK27Resource.plist in Resources */,
 				F4A340000000000000000002 /* DownloadResources.json in Resources */,
 				F4A340000000000000000027 /* extraCommandsDictionary.plist in Resources */,
 				F4A340000000000000000026 /* commandDictionary.plist in Resources */,
