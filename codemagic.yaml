@@ -12,6 +12,8 @@ workflows:
       xcode: latest
       vars:
         SDK_VERSION: "27.3"
+        # SDK 打包只需要脚本和清单，跳过 LFS 大文件（developer-tools.tar 等）
+        GIT_LFS_SKIP_SMUDGE: "1"
     scripts:
       - name: 定位 iPhoneOS SDK
         script: |
