@@ -137,7 +137,8 @@ xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$CLANG_FRAMEWORK/clang" \
     -Wl,-install_name,@rpath/clang.framework/clang
 
 echo "== link lld.framework/lld =="
-xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$LLD_FRAMEWORK/lld" \
+# LLVM 18 headers require C++17 (std::is_unsigned_v, inline variables, ...).
+xcrun clang++ -std=c++17 "${TARGET_FLAGS[@]}" -dynamiclib -o "$LLD_FRAMEWORK/lld" \
     -I "$SRC/llvm/include" -I "$IOS/include" \
     "$ROOT/Toolchain/lld_macho_link_compat.cpp" \
     "$IOS"/tools/lld/tools/lld/CMakeFiles/lld.dir/*.o \
