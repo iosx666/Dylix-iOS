@@ -51,8 +51,8 @@ workflows:
         script: |
           python3 -c "import json;rows=json.load(open('DylixResources/DownloadResources.json'));print(json.dumps([r for r in rows if r['id']=='sdk27'],ensure_ascii=False,indent=2))"
     artifacts:
-      - build/sdk27-*.zip
-      - build/sdk-bundle/SDK27Resource.plist
+      - build/sdk*-*.zip
+      - build/sdk-bundle/*Resource.plist
       - DylixResources/DownloadResources.json
 
   build-ipa:
