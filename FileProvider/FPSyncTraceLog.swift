@@ -17,12 +17,12 @@ import os.log
 enum FPSyncTraceLog {
     private static let logFileName = "fp-sync-trace.log"
     private static let maxBytes: Int = 256 * 1024
-    private static let queue = DispatchQueue(label: "com.dylix.app.FileProvider.fpSyncTrace")
-    private static let osLog = OSLog(subsystem: "com.dylix.app.FileProvider", category: "FPSyncTrace")
+    private static let queue = DispatchQueue(label: "com.alidz.compiler.FileProvider.fpSyncTrace")
+    private static let osLog = OSLog(subsystem: "com.alidz.compiler.FileProvider", category: "FPSyncTrace")
 
     private static var fileURL: URL? {
         guard let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.com.dylix.app"
+            forSecurityApplicationGroupIdentifier: "group.com.alidz.compiler"
         ) else { return nil }
         let dir = container.appendingPathComponent("DylixConfig", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
