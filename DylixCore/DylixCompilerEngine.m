@@ -301,12 +301,10 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
             // pointer, ARM64 EH falls back to DWARF FDEs that bundled LLD 14
             // misrelocates. Preserve exceptions and emit normal Darwin unwind.
             [arguments addObjectsFromArray:@[@"-mframe-pointer=non-leaf", @"-funwind-tables=1"]];
-            // SDK 26 target autodetection differs from embedded Clang 14. Declare
-            // our actual iOS device platform explicitly. SubFrameworks holds
+            // SDK 26+ expects the compiler to provide the TARGET_OS_* macros
+            // (-fdefine-target-os-macros, Clang 16+). SubFrameworks holds
             // UIUtilities headers imported by the SDK's UIKit public headers.
-            // Bundled Clang 14 has no -fdefine_target_os_macros (Clang 16+ only);
-            // the explicit TARGET_OS_* defines below are what it understands.
-            if(![sdkVersion isEqual:@"16.4"])[arguments addObjectsFromArray:@[@"-DTARGET_OS_IPHONE=1",@"-DTARGET_OS_IOS=1",@"-DTARGET_OS_MAC=1",@"-DTARGET_OS_OSX=0",@"-DTARGET_OS_MACCATALYST=0",@"-F",[sdk stringByAppendingPathComponent:@"System/Library/SubFrameworks"]]];
+            if(![sdkVersion isEqual:@"16.4"])[arguments addObjectsFromArray:@[@"-fdefine-target-os-macros",@"-F",[sdk stringByAppendingPathComponent:@"System/Library/SubFrameworks"]]];
             [arguments addObjectsFromArray:@[@"-I", [originalSources[index] stringByDeletingLastPathComponent], @"-I", inputSource.stringByDeletingLastPathComponent, @"-internal-isystem", [sdk stringByAppendingPathComponent:@"usr/include/libxml2"]]];
             for (NSString *relative in config[@"includeDirectories"]) {
                 NSString *path = [relative isEqualToString:@"."] ? projectDirectory : projectPath(projectDirectory, relative);
