@@ -11,7 +11,7 @@ workflows:
         - pattern: 'sdk-*'
       cancel_previous_builds: true
     environment:
-      xcode: latest
+      xcode: 27.3
       vars:
         SDK_VERSION: "27.3"
         SDK_ID: "sdk273"
