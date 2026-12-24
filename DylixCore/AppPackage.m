@@ -120,7 +120,24 @@ BOOL TMCAssembleAppBundle(NSString *build, NSString *stagedExecutable, NSDiction
     }
     [manager setAttributes:@{NSFilePosixPermissions: @0755} ofItemAtPath:destination error:nil];
 
-    NSDictionary *plist = @{
+    NSMutableDictionary *plist = [NSMutableDictionary dictionary];
+    NSString *infoRelative = [config[@"appInfoPlist"] isKindOfClass:NSString.class] ? config[@"appInfoPlist"] : nil;
+    if (infoRelative.length) {
+        NSString *relative = infoRelative.stringByStandardizingPath;
+        if (infoRelative.isAbsolutePath || [relative isEqual:@".."] || [relative hasPrefix:@"../"]) {
+            if (error) *error = IPAFailure(3, @"appInfoPlist 需要工程内的相对路径");
+            [manager removeItemAtPath:bundle error:nil];
+            return NO;
+        }
+        NSDictionary *custom = [NSDictionary dictionaryWithContentsOfFile:[projectRoot stringByAppendingPathComponent:relative]];
+        if (!custom) {
+            if (error) *error = IPAFailure(3, [@"appInfoPlist 无法读取：" stringByAppendingString:infoRelative]);
+            [manager removeItemAtPath:bundle error:nil];
+            return NO;
+        }
+        [plist addEntriesFromDictionary:custom];
+    }
+    [plist addEntriesFromDictionary:@{
         @"CFBundleDevelopmentRegion": @"en",
         @"CFBundleExecutable": executable,
         @"CFBundleIdentifier": metadata[@"bundleID"],
@@ -135,7 +152,7 @@ BOOL TMCAssembleAppBundle(NSString *build, NSString *stagedExecutable, NSDiction
         @"UIDeviceFamily": @[@1, @2],
         @"LSRequiresIPhoneOS": @YES,
         @"DTPlatformName": @"iphoneos"
-    };
+    }];
     NSData *plistData = [NSPropertyListSerialization dataWithPropertyList:plist format:NSPropertyListXMLFormat_v1_0 options:0 error:error];
     if (!plistData || ![plistData writeToFile:[bundle stringByAppendingPathComponent:@"Info.plist"] options:NSDataWritingAtomic error:error]) {
         [manager removeItemAtPath:bundle error:nil];
