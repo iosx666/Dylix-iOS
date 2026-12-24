@@ -16,6 +16,7 @@ static NSDictionary *SDKRegistry(void){
    @"16.4":@{@"stem":@"SDK",@"bundled":@YES},
    @"26.0":@{@"stem":@"SDK26",@"bundled":@NO,@"resource":@"sdk26"},
    @"27.2":@{@"stem":@"SDK27",@"bundled":@NO,@"resource":@"sdk27"},
+   @"27.3":@{@"stem":@"SDK273",@"bundled":@NO,@"resource":@"sdk273"},
  };});
  return table;
 }

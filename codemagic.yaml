@@ -120,7 +120,7 @@ workflows:
           rows = json.loads((root / "DylixResources/DownloadResources.json").read_text(encoding="utf-8"))
           out = root / "build/sdk-bundle"
           out.mkdir(parents=True, exist_ok=True)
-          for identifier, stem in (("sdk26", "SDK26"), ("sdk27", "SDK27")):
+          for identifier, stem in (("sdk26", "SDK26"), ("sdk27", "SDK27"), ("sdk273", "SDK273")):
               row = next(item for item in rows if item.get("id") == identifier)
               target = out / f"{stem}.zip"
               temporary = out / f"{stem}.zip.download"
