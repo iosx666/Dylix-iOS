@@ -763,11 +763,11 @@ struct DylixApp: App {
     // MARK: - FileProvider
 
     // Dylix brand: the Files-app display name is "Dylix". The domain
-    // identifier and the App Group id (com.dylix.app) are deliberately
+    // identifier and the App Group id (com.alidz.compiler) are deliberately
     // NOT renamed — they are identity, not branding; renaming them would
     // orphan existing FileProvider registrations and shared data.
     private static let fileProviderDomain = NSFileProviderDomain(
-        identifier: NSFileProviderDomainIdentifier("com.dylix.app.files"),
+        identifier: NSFileProviderDomainIdentifier("com.alidz.compiler.files"),
         displayName: "Dylix"
     )
 
@@ -808,7 +808,7 @@ struct DylixApp: App {
         guard previous != current else { return }
         UserDefaults.standard.set(current, forKey: key)
 
-        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.dylix.app") else { return }
+        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.alidz.compiler") else { return }
         let dir = container.appendingPathComponent("DylixConfig", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent("fp-sync-trace.log")
@@ -1255,7 +1255,7 @@ struct DylixApp: App {
     /// targets logged during MOUNT setup.
     private static func logFPSyncTracePaths() {
         let fm = FileManager.default
-        let groupID = "group.com.dylix.app"
+        let groupID = "group.com.alidz.compiler"
         let containerURL = fm.containerURL(forSecurityApplicationGroupIdentifier: groupID)
         let containerPath = containerURL?.path ?? "<nil>"
         let resolvedContainer = containerURL?.resolvingSymlinksInPath().path ?? "<nil>"
