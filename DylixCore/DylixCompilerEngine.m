@@ -427,6 +427,10 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
           for(NSString *framework in config[@"frameworks"])[appLink addObjectsFromArray:@[@"-framework",framework]];
           for(NSString *framework in config[@"weakFrameworks"])[appLink addObjectsFromArray:@[@"-weak_framework",framework]];
           for(NSString *library in config[@"libraries"])[appLink addObject:[@"-l" stringByAppendingString:library]];
+          // SDK packs ship without WebKit/SafariServices .tbd, so those symbols have no
+          // stub at link time. appDynamicLookup lets the executable link with unresolved
+          // symbols; dyld binds them from the real system framework at launch.
+          if([config[@"appDynamicLookup"] boolValue])[appLink addObjectsFromArray:@[@"-undefined",@"dynamic_lookup"]];
           [appLink addObjectsFromArray:objects];
           [appLink addObjectsFromArray:@[@"-o",stagedExecutable]];
           TMCLog(log,"\n未签名 IPA：链接可执行文件 %s\n",[(NSString *)appMetadata[@"executable"] UTF8String]);
