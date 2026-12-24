@@ -268,7 +268,7 @@ final class ClaudeOAuthManager: NSObject, ObservableObject {
 
     // MARK: - Legacy singleton Keychain (for migration)
 
-    static let legacyKeychainService = "com.dylix.app.claude-oauth"
+    static let legacyKeychainService = "com.alidz.compiler.claude-oauth"
     static let legacyKeychainAccount = "token"
 
     static func loadLegacyToken() -> ClaudeTokenStorage? {
