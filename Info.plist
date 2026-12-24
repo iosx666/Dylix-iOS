@@ -4,8 +4,8 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.dylix.app.liveactivity-refresh</string>
-		<string>com.dylix.app.continued.*</string>
+		<string>com.alidz.compiler.liveactivity-refresh</string>
+		<string>com.alidz.compiler.continued.*</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -47,7 +47,7 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>com.dylix.app.dylixbak</string>
+				<string>com.alidz.compiler.dylixbak</string>
 			</array>
 		</dict>
 	</array>
@@ -173,7 +173,7 @@
 			<string>Claude OAuth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.dylix.app</string>
+				<string>com.alidz.compiler</string>
 			</array>
 		</dict>
 		<dict>
@@ -274,7 +274,7 @@
 			<key>UTTypeDescription</key>
 			<string>Dylix Backup</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.dylix.app.dylixbak</string>
+			<string>com.alidz.compiler.dylixbak</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
