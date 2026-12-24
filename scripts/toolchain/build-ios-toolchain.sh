@@ -123,22 +123,9 @@ xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$LLVM_FRAMEWORK/libLLVM" \
 
 echo "== libLLVM symbol report =="
 echo "exported global symbols: $(xcrun nm -gU "$LLVM_FRAMEWORK/libLLVM" | wc -l | tr -d ' ')"
-echo "-- outs() with visibility attributes:"
-xcrun nm -m "$LLVM_FRAMEWORK/libLLVM" 2>/dev/null | grep '_ZN4llvm4outsEv' | head -n 3 || true
-echo "-- outs() plain:"
-xcrun nm "$LLVM_FRAMEWORK/libLLVM" 2>/dev/null | grep '_ZN4llvm4outsEv' | head -n 3 || true
-
-# The clang/lld links below use -undefined error, which is the real check:
-# if libLLVM genuinely lacks a symbol those links fail. nm -gU only lists
-# export-trie entries, so it is not a reliable presence test here.
-for sym in '_ZN4llvm4outsEv' '_ZN4llvm4errsEv' '_ZN4llvm2cl25ResetAllOptionOccurrencesEv' \
-           '_ZN4llvm26remove_fatal_error_handlerEv'; do
-    if ! xcrun nm "$LLVM_FRAMEWORK/libLLVM" | grep -q "$sym"; then
-        echo "MISSING SYMBOL in libLLVM: $sym"
-        exit 1
-    fi
-done
-echo "libLLVM symbols present"
+xcrun nm "$LLVM_FRAMEWORK/libLLVM" 2>/dev/null | grep '_ZN4llvm4outsEv' | head -n 2 || true
+# The clang/lld links below use -undefined error: if libLLVM genuinely lacked a
+# symbol those links fail. A piped `nm | grep -q` is not a reliable check here.
 
 echo "== link clang.framework/clang =="
 xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$CLANG_FRAMEWORK/clang" \
