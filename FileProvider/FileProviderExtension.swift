@@ -9,12 +9,12 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
 
     let domain: NSFileProviderDomain
 
-    private static let log = OSLog(subsystem: "com.dylix.app.FileProvider", category: "Extension")
+    private static let log = OSLog(subsystem: "com.alidz.compiler.FileProvider", category: "Extension")
 
     /// Root directory for all FileProvider-visible files in the App Group container.
     static var providerRoot: URL {
         let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.com.dylix.app"
+            forSecurityApplicationGroupIdentifier: "group.com.alidz.compiler"
         )!
         let url = container.appendingPathComponent("DylixFileProvider", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -99,7 +99,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
         }
 
         // Location 2: under DylixConfig (private but still pure cruft).
-        if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.dylix.app") {
+        if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.alidz.compiler") {
             let inConfig = container.appendingPathComponent("DylixConfig/logs", isDirectory: true)
             if fm.fileExists(atPath: inConfig.path, isDirectory: &isDir), isDir.boolValue {
                 try? fm.removeItem(at: inConfig)
@@ -118,7 +118,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
         guard fm.fileExists(atPath: legacy.path) else { return }
         // Only delete if the canonical copy already exists under DylixConfig —
         // otherwise we'd lose the data.
-        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.dylix.app") else { return }
+        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.alidz.compiler") else { return }
         let canonical = container.appendingPathComponent("DylixConfig/mounted-folders.json")
         if fm.fileExists(atPath: canonical.path) {
             try? fm.removeItem(at: legacy)
