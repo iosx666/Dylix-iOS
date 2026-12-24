@@ -304,7 +304,9 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
             // SDK 26 target autodetection differs from embedded Clang 14. Declare
             // our actual iOS device platform explicitly. SubFrameworks holds
             // UIUtilities headers imported by the SDK's UIKit public headers.
-            if(![sdkVersion isEqual:@"16.4"])[arguments addObjectsFromArray:@[@"-fdefine_target_os_macros",@"-DTARGET_OS_IPHONE=1",@"-DTARGET_OS_IOS=1",@"-DTARGET_OS_MAC=1",@"-DTARGET_OS_OSX=0",@"-DTARGET_OS_MACCATALYST=0",@"-F",[sdk stringByAppendingPathComponent:@"System/Library/SubFrameworks"]]];
+            // Bundled Clang 14 has no -fdefine_target_os_macros (Clang 16+ only);
+            // the explicit TARGET_OS_* defines below are what it understands.
+            if(![sdkVersion isEqual:@"16.4"])[arguments addObjectsFromArray:@[@"-DTARGET_OS_IPHONE=1",@"-DTARGET_OS_IOS=1",@"-DTARGET_OS_MAC=1",@"-DTARGET_OS_OSX=0",@"-DTARGET_OS_MACCATALYST=0",@"-F",[sdk stringByAppendingPathComponent:@"System/Library/SubFrameworks"]]];
             [arguments addObjectsFromArray:@[@"-I", [originalSources[index] stringByDeletingLastPathComponent], @"-I", inputSource.stringByDeletingLastPathComponent, @"-internal-isystem", [sdk stringByAppendingPathComponent:@"usr/include/libxml2"]]];
             for (NSString *relative in config[@"includeDirectories"]) {
                 NSString *path = [relative isEqualToString:@"."] ? projectDirectory : projectPath(projectDirectory, relative);
@@ -335,6 +337,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
         NSMutableArray *link = [@[@"ld64.lld", @"-dylib", @"-arch", cpu, @"-platform_version", @"ios", minimum, sdkVersion, @"-syslibroot", sdk, @"-lSystem", @"-lobjc", @"-lc++", @"-framework", @"Foundation", @"-framework", @"UIKit", @"-F", vendorFrameworks, @"-rpath", [packageScheme isEqual:@"rootless"]?@"/var/jb/Library/Frameworks":[packageScheme isEqual:@"roothide"]?@"@loader_path/.jbroot/Library/Frameworks":@"/Library/Frameworks", @"-undefined", @"dynamic_lookup", @"-install_name", [NSString stringWithFormat:[packageScheme isEqual:@"roothide"]?@"@loader_path/.jbroot/Library/MobileSubstrate/DynamicLibraries/%@.dylib":@"@rpath/%@.dylib", tweakName]] mutableCopy];
         link = [TMCPackageLinkArguments(link, packageScheme, vendorFrameworks, tweakName) mutableCopy];
         for (NSString *framework in config[@"frameworks"]) [link addObjectsFromArray:@[@"-framework", framework]];
+        for (NSString *framework in config[@"weakFrameworks"]) [link addObjectsFromArray:@[@"-weak_framework", framework]];
         for (NSString *library in config[@"libraries"]) [link addObject:[@"-l" stringByAppendingString:library]];
         [link addObjectsFromArray:objects];
         [link addObjectsFromArray:@[@"-o", [build stringByAppendingPathComponent:dylibName]]];
@@ -422,6 +425,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
           NSString *stagedExecutable=[stage stringByAppendingPathComponent:appMetadata[@"executable"]];
           NSMutableArray *appLink=[@[@"ld64.lld",@"-execute",@"-e",@"_main",@"-arch",cpu,@"-platform_version",@"ios",minimum,sdkVersion,@"-syslibroot",sdk,@"-lSystem",@"-lobjc",@"-lc++",@"-framework",@"Foundation",@"-framework",@"UIKit",@"-F",vendorFrameworks,@"-rpath",@"@executable_path/Frameworks",@"-adhoc_codesign"] mutableCopy];
           for(NSString *framework in config[@"frameworks"])[appLink addObjectsFromArray:@[@"-framework",framework]];
+          for(NSString *framework in config[@"weakFrameworks"])[appLink addObjectsFromArray:@[@"-weak_framework",framework]];
           for(NSString *library in config[@"libraries"])[appLink addObject:[@"-l" stringByAppendingString:library]];
           [appLink addObjectsFromArray:objects];
           [appLink addObjectsFromArray:@[@"-o",stagedExecutable]];
