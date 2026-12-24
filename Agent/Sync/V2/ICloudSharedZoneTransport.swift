@@ -27,7 +27,7 @@ final class ICloudSharedZoneTransport: NSObject, SyncTransport {
 
     // MARK: - Configuration
 
-    static let containerIdentifier = "iCloud.com.dylix.app"
+    static let containerIdentifier = "iCloud.com.alidz.compiler"
 
     /// Fixed zone names. Never include device id.
     static let sharedZoneName  = "minis-shared"
