@@ -1,0 +1,96 @@
+name: iOS LLVM toolchain
+
+# 在 GitHub 托管的 macOS runner 上交叉编译 iOS arm64 的 clang / lld / libLLVM，
+# 产出可直接替换 Vendor/ 下三个 xcframework 的工具链包。
+# 用法：Actions → iOS LLVM toolchain → Run workflow。
+
+on:
+  workflow_dispatch:
+    inputs:
+      llvm_version:
+        description: "LLVM 源码版本（如 18.1.8）"
+        type: string
+        default: "18.1.8"
+      runner:
+        description: "runner 标签（macos-15 / macos-26 等）"
+        type: string
+        default: "macos-15"
+  push:
+    tags:
+      - 'tc-*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build iOS arm64 toolchain
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner || 'macos-15' }}
+    timeout-minutes: 180
+    env:
+      LLVM_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.llvm_version || '18.1.8' }}
+      GIT_LFS_SKIP_SMUDGE: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 构建环境信息
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          echo "CPU: $(sysctl -n hw.ncpu) 核 / ${RUNNER_ARCH}"
+
+      - name: 安装构建依赖
+        run: brew install cmake ninja
+
+      - name: 缓存 LLVM 源码与编译目录
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/llvm-cache/llvm-project-${{ env.LLVM_VERSION }}.src.tar.xz
+            ~/llvm-cache/llvm-project-${{ env.LLVM_VERSION }}.src
+            ~/llvm-cache/native
+            ~/llvm-cache/ios
+          key: llvm-${{ env.LLVM_VERSION }}-${{ runner.arch }}-${{ github.run_id }}
+          restore-keys: |
+            llvm-${{ env.LLVM_VERSION }}-${{ runner.arch }}-
+
+      - name: 编译并打包工具链
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/llvm-cache"
+          BUILD_DIR="$HOME/llvm-cache" ./scripts/toolchain/build-ios-toolchain.sh
+
+      - name: 归档产物
+        run: |
+          set -euo pipefail
+          cd "$HOME/llvm-cache/out"
+          tar -czf "$GITHUB_WORKSPACE/toolchain-ios-arm64-${LLVM_VERSION}.tar.gz" \
+            libLLVM.xcframework clang.xcframework lld.xcframework
+          ls -lh "$GITHUB_WORKSPACE"/toolchain-ios-arm64-*.tar.gz
+
+      - name: 入口符号摘要
+        run: |
+          set -euo pipefail
+          {
+            echo "### 工具链入口符号（LLVM ${LLVM_VERSION}）"
+            echo ''
+            echo '```'
+            for binary in "$HOME/llvm-cache/out/clang.xcframework/ios-arm64/clang.framework/clang" \
+                          "$HOME/llvm-cache/out/lld.xcframework/ios-arm64/lld.framework/lld" \
+                          "$HOME/llvm-cache/out/libLLVM.xcframework/ios-arm64/libLLVM.framework/libLLVM"; do
+              echo "-- $(basename "$binary") ($(stat -f%z "$binary") bytes)"
+              xcrun nm -gU "$binary" 2>/dev/null | grep -E '_main$|cc1_main|macho4link|ResetAllOptionOccurrences|remove_fatal_error_handler|llvm4outsEv|llvm4errsEv' || true
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 上传工具链
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-ios-arm64-${{ env.LLVM_VERSION }}
+          path: toolchain-ios-arm64-*.tar.gz
+          if-no-files-found: error
+          retention-days: 30

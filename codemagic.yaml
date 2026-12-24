@@ -156,3 +156,45 @@ workflows:
     artifacts:
       - build/Dylix-unsigned.ipa
       - build/xcodebuild.log
+
+  build-toolchain:
+    name: Build iOS LLVM toolchain
+    instance_type: mac_mini_m1
+    max_build_duration: 120
+    # 打 tc-* 标签触发（例如 git tag tc-1 && git push origin tc-1）
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'tc-*'
+      cancel_previous_builds: true
+    environment:
+      xcode: latest
+      vars:
+        LLVM_VERSION: "18.1.8"
+        # 只需要脚本和源码，跳过 LFS 大文件
+        GIT_LFS_SKIP_SMUDGE: "1"
+    cache:
+      cache_paths:
+        - $HOME/llvm-cache
+    scripts:
+      - name: 安装构建依赖
+        script: |
+          set -e
+          brew install cmake ninja
+          cmake --version
+          ninja --version
+      - name: 构建 iOS arm64 工具链
+        script: |
+          set -e
+          mkdir -p "$HOME/llvm-cache"
+          BUILD_DIR="$HOME/llvm-cache" ./scripts/toolchain/build-ios-toolchain.sh
+      - name: 归档产物
+        script: |
+          set -e
+          cd "$HOME/llvm-cache/out"
+          tar -czf "$CM_BUILD_DIR/toolchain-ios-arm64.tar.gz" libLLVM.xcframework clang.xcframework lld.xcframework
+          ls -lh "$CM_BUILD_DIR/toolchain-ios-arm64.tar.gz"
+    artifacts:
+      - toolchain-ios-arm64.tar.gz
+

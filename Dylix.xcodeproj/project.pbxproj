@@ -5478,7 +5478,7 @@
 				);
 				OTHER_SWIFT_FLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler;
-				INFOPLIST_KEY_CFBundleDisplayName = 阿狸编译器;
+				INFOPLIST_KEY_CFBundleDisplayName = "阿狸编译器";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/DylixApp-Bridging-Header.h";
@@ -5586,7 +5586,7 @@
 				);
 				OTHER_SWIFT_FLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler;
-				INFOPLIST_KEY_CFBundleDisplayName = 阿狸编译器;
+				INFOPLIST_KEY_CFBundleDisplayName = "阿狸编译器";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/DylixApp-Bridging-Header.h";

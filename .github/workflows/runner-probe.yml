@@ -1,0 +1,30 @@
+name: Runner probe
+
+# 探测本仓库可用的托管 runner（macOS runner 拿不到时会排队 15 分钟后被取消）。
+# 用法：Actions → Runner probe → Run workflow。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: probe ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-13, macos-14, macos-15, macos-latest]
+    steps:
+      - name: 报告环境
+        run: |
+          set -euo pipefail
+          echo "label=${{ matrix.os }}"
+          uname -a
+          sw_vers || true
+          xcode-select -p || true
+          xcodebuild -version || true
+          xcrun --sdk iphoneos --show-sdk-path || true
