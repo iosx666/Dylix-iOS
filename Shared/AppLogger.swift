@@ -3,7 +3,7 @@ import Foundation
 struct AppLogger {
     let category: String
 
-    init(subsystem: String = "com.dylix.app", category: String) {
+    init(subsystem: String = "com.alidz.compiler", category: String) {
         self.category = category
     }
 
@@ -173,7 +173,7 @@ struct AppLogger {
     // if the app crashes inside the window. Crash-window logs are exactly the
     // ones an investigation needs. The 512-line cap is per-thread for the same
     // reason: one busy thread must not consume another's budget.
-    private static let deferralDepthKey = "com.dylix.applogger.deferralState"
+    private static let deferralDepthKey = "com.alidz.compilerlogger.deferralState"
 
     private final class DeferralBox {
         var depth = 0
