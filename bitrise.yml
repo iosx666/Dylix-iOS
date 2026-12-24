@@ -1,0 +1,39 @@
+format_version: "13"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: other
+
+# 阿狸编译器 iOS 工具链构建（Bitrise 免费 macOS 机器）。
+# 直接复用 scripts/toolchain/build-ios-toolchain.sh，与 Codemagic / GitHub Actions 同一套脚本。
+
+workflows:
+  toolchain:
+    title: Build iOS LLVM toolchain
+    steps:
+      - script@1:
+          title: 安装构建依赖
+          inputs:
+            - content: |
+                #!/bin/bash
+                set -euo pipefail
+                xcodebuild -version
+                xcrun --sdk iphoneos --show-sdk-path
+                brew install cmake ninja
+      - script@1:
+          title: 编译并打包工具链
+          inputs:
+            - content: |
+                #!/bin/bash
+                set -euo pipefail
+                mkdir -p "$HOME/llvm-cache"
+                BUILD_DIR="$HOME/llvm-cache" ./scripts/toolchain/build-ios-toolchain.sh
+      - script@1:
+          title: 归档并导出产物
+          inputs:
+            - content: |
+                #!/bin/bash
+                set -euo pipefail
+                mkdir -p "$BITRISE_DEPLOY_DIR"
+                cd "$HOME/llvm-cache/out"
+                tar -czf "$BITRISE_DEPLOY_DIR/toolchain-ios-arm64.tar.gz" \
+                  libLLVM.xcframework clang.xcframework lld.xcframework
+                ls -lh "$BITRISE_DEPLOY_DIR/toolchain-ios-arm64.tar.gz"
