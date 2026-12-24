@@ -9,8 +9,8 @@ private let logger = AppLogger(category: "ProviderMigration")
 @MainActor
 enum ProviderMigration {
 
-    private static let migrationKey = "com.dylix.app.provider-migration-v1-done"
-    private static let oauthMigrationKey = "com.dylix.app.provider-migration-oauth-v2-done"
+    private static let migrationKey = "com.alidz.compiler.provider-migration-v1-done"
+    private static let oauthMigrationKey = "com.alidz.compiler.provider-migration-oauth-v2-done"
 
     /// Run migration if it hasn't been performed yet.
     static func migrateIfNeeded(store: ProviderConfigStore) {
@@ -108,7 +108,7 @@ enum ProviderMigration {
         // MARK: - Anthropic
 
         // API Key
-        if let key = readLegacyKeychain(service: "com.dylix.app.anthropic-api-key") {
+        if let key = readLegacyKeychain(service: "com.alidz.compiler.anthropic-api-key") {
             let instance = ProviderInstance(
                 label: "Anthropic API Key",
                 providerType: .anthropic,
@@ -148,7 +148,7 @@ enum ProviderMigration {
         // MARK: - Gemini
 
         // API Key
-        if let key = readLegacyKeychain(service: "com.dylix.app.gemini-api-key") {
+        if let key = readLegacyKeychain(service: "com.alidz.compiler.gemini-api-key") {
             let instance = ProviderInstance(
                 label: "Gemini API Key",
                 providerType: .gemini,
@@ -187,7 +187,7 @@ enum ProviderMigration {
         // MARK: - OpenAI
 
         // API Key
-        if let key = readLegacyKeychain(service: "com.dylix.app.openai-api-key") {
+        if let key = readLegacyKeychain(service: "com.alidz.compiler.openai-api-key") {
             let instance = ProviderInstance(
                 label: "OpenAI API Key",
                 providerType: .openAI,
@@ -292,7 +292,7 @@ enum ProviderMigration {
     }
 
     private static func loadLegacyAgentModelSettings() -> LegacyAgentModelSettings {
-        let key = "com.dylix.app.agent-model-settings"
+        let key = "com.alidz.compiler.agent-model-settings"
         guard let data = UserDefaults.standard.data(forKey: key),
               let settings = try? JSONDecoder().decode(LegacyAgentModelSettings.self, from: data)
         else {
@@ -305,7 +305,7 @@ enum ProviderMigration {
     private static func isLegacyActiveProvider(_ rawValue: String) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.dylix.app.active-provider",
+            kSecAttrService as String: "com.alidz.compiler.active-provider",
             kSecAttrAccount as String: "auth-mode",
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
