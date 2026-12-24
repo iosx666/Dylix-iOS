@@ -100,27 +100,37 @@ LLD_FRAMEWORK="$OUT/lld.xcframework/ios-arm64/lld.framework"
 IOS_SYSTEM="$ROOT/Vendor/ios_system.xcframework/ios-arm64"
 TARGET_FLAGS=(-target "arm64-apple-ios$DEPLOYMENT_TARGET" -isysroot "$SYSROOT")
 
-# Archive order comes from the clang link line, which CMake already resolved.
-LLVM_ARCHIVES=$(awk '/^build bin\/clang:/{seen=1} seen && /^  LINK_LIBRARIES = /{sub(/^  LINK_LIBRARIES = /,""); print; exit}' "$IOS/build.ninja" \
-    | tr ' ' '\n' | grep -E '^lib/libLLVM.*\.a$' | awk '!seen[$0]++' | sed "s|^|$IOS/|")
-if [ -z "$LLVM_ARCHIVES" ]; then
-    echo "!! could not read the clang link line, falling back to every LLVM archive"
-    LLVM_ARCHIVES=$(ls "$IOS"/lib/libLLVM*.a | sed "s|$IOS/||")
-fi
+# Use every LLVM static archive that was actually produced. Extracting the
+# subset from the clang link line silently dropped objects that clang itself
+# does not reference directly (llvm::opt::OptTable, llvm::coverage, ...), which
+# then surfaced as undefined symbols when linking clang.framework.
+LLVM_ARCHIVES=$(ls "$IOS"/lib/libLLVM*.a)
 echo "LLVM archives: $(echo "$LLVM_ARCHIVES" | wc -l | tr -d ' ')"
 
 echo "== link libLLVM.framework/libLLVM =="
 # shellcheck disable=SC2086
 xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$LLVM_FRAMEWORK/libLLVM" \
     -Wl,-all_load $LLVM_ARCHIVES \
+    -Wl,-undefined,error \
     -F "$IOS_SYSTEM" -framework ios_system \
     -Wl,-install_name,@rpath/libLLVM.framework/libLLVM
+
+echo "== verify libLLVM exports the required entry points =="
+for sym in '_ZN4llvm4outsEv' '_ZN4llvm4errsEv' '_ZN4llvm2cl25ResetAllOptionOccurrencesEv' \
+           '_ZN4llvm26remove_fatal_error_handlerEv' 'OptTable' 'CounterMappingContext'; do
+    if ! xcrun nm -gU "$LLVM_FRAMEWORK/libLLVM" | grep -q "$sym"; then
+        echo "MISSING SYMBOL in libLLVM: $sym"
+        exit 1
+    fi
+done
+echo "libLLVM exports OK"
 
 echo "== link clang.framework/clang =="
 xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$CLANG_FRAMEWORK/clang" \
     "$IOS"/tools/clang/tools/driver/CMakeFiles/clang.dir/*.o \
     -Wl,-all_load "$IOS"/lib/libclang*.a \
     "$LLVM_FRAMEWORK/libLLVM" \
+    -Wl,-undefined,error \
     -F "$IOS_SYSTEM" -framework ios_system \
     -Wl,-install_name,@rpath/clang.framework/clang
 
@@ -131,6 +141,7 @@ xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$LLD_FRAMEWORK/lld" \
     "$IOS"/tools/lld/tools/lld/CMakeFiles/lld.dir/*.o \
     -Wl,-all_load "$IOS"/lib/liblld*.a \
     "$LLVM_FRAMEWORK/libLLVM" \
+    -Wl,-undefined,error \
     -F "$IOS_SYSTEM" -framework ios_system \
     -Wl,-install_name,@rpath/lld.framework/lld
 
