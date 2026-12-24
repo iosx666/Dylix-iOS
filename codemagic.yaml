@@ -13,7 +13,9 @@ workflows:
     environment:
       xcode: latest
       vars:
-        SDK_VERSION: "27.2"
+        SDK_VERSION: "27.3"
+        SDK_ID: "sdk273"
+        SDK_STEM: "SDK273"
         # SDK 打包只需要脚本和清单，跳过 LFS 大文件（developer-tools.tar 等）
         GIT_LFS_SKIP_SMUDGE: "1"
     scripts:

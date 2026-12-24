@@ -20,9 +20,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-VERSION = "27.2"
-IDENTIFIER = "sdk27"
-STEM = "SDK27"
+VERSION = os.environ.get("SDK_VERSION", "27.2")
+IDENTIFIER = os.environ.get("SDK_ID", "sdk27")
+STEM = os.environ.get("SDK_STEM", "SDK27")
 root = Path.cwd()
 
 
