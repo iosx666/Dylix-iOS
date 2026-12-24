@@ -107,15 +107,24 @@ TARGET_FLAGS=(-target "arm64-apple-ios$DEPLOYMENT_TARGET" -isysroot "$SYSROOT")
 LLVM_ARCHIVES=$(ls "$IOS"/lib/libLLVM*.a)
 echo "LLVM archives: $(echo "$LLVM_ARCHIVES" | wc -l | tr -d ' ')"
 
+echo "== diagnose llvm::outs in the Support archive =="
+xcrun nm "$IOS/lib/libLLVMSupport.a" 2>/dev/null | grep '_ZN4llvm4outsEv' | head -n 3 || echo '  (outs not found in libLLVMSupport.a)'
+
 echo "== link libLLVM.framework/libLLVM =="
-# shellcheck disable=SC2086
+# -all_load is unreliable on the current Apple linker; force_load every archive.
+FORCE_LOAD=()
+for archive in $LLVM_ARCHIVES; do
+    FORCE_LOAD+=("-Wl,-force_load,$archive")
+done
 xcrun clang++ "${TARGET_FLAGS[@]}" -dynamiclib -o "$LLVM_FRAMEWORK/libLLVM" \
-    -Wl,-all_load $LLVM_ARCHIVES \
-    -Wl,-undefined,error \
+    "${FORCE_LOAD[@]}" \
     -F "$IOS_SYSTEM" -framework ios_system \
     -Wl,-install_name,@rpath/libLLVM.framework/libLLVM
 
-echo "== verify libLLVM exports the required entry points =="
+echo "== libLLVM symbol report =="
+echo "exported global symbols: $(xcrun nm -gU "$LLVM_FRAMEWORK/libLLVM" | wc -l | tr -d ' ')"
+xcrun nm "$LLVM_FRAMEWORK/libLLVM" 2>/dev/null | grep '_ZN4llvm4outsEv' || echo '  outs() absent from libLLVM entirely'
+
 for sym in '_ZN4llvm4outsEv' '_ZN4llvm4errsEv' '_ZN4llvm2cl25ResetAllOptionOccurrencesEv' \
            '_ZN4llvm26remove_fatal_error_handlerEv' 'OptTable' 'CounterMappingContext'; do
     if ! xcrun nm -gU "$LLVM_FRAMEWORK/libLLVM" | grep -q "$sym"; then
