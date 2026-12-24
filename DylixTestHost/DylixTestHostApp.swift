@@ -4,7 +4,7 @@
 //
 //  [T-ios-unit-test-infra] Why this exists: DylixTests used to be hosted by
 //  Dylix.app itself (TEST_HOST = Dylix.app/Dylix). Running it on a Mac
-//  ("Designed for iPad") launched the real app under com.dylix.app, in the
+//  ("Designed for iPad") launched the real app under com.alidz.compiler, in the
 //  real ~/Library/Containers/<uuid> and App Group, and rewrote real data
 //  (2026-10-04 08:30, in the Dylix base this file was copied from). This
 //  host has its own bundle id (com.dylix.DylixTestHost), so the system gives
