@@ -252,7 +252,7 @@ NSDictionary *TMCPrepareImportedProject(NSString *root, NSString *fallbackName, 
     NSFileManager *fm=NSFileManager.defaultManager;NSString *manifest=[root stringByAppendingPathComponent:@"MobileCompiler.json"];
     BOOL existing=[fm fileExistsAtPath:manifest];
     NSMutableDictionary *config=existing?[ReadManifest(root,error) mutableCopy]:[NSMutableDictionary new];if(!config)return nil;
-    for(NSString *key in @[@"packageSchemes",@"sources",@"includeDirectories",@"defines",@"warningFlags",@"frameworks",@"libraries",@"forcedIncludes",@"appResources"]){
+    for(NSString *key in @[@"packageSchemes",@"sources",@"includeDirectories",@"defines",@"warningFlags",@"frameworks",@"weakFrameworks",@"libraries",@"forcedIncludes",@"appResources"]){
         id value=config[key];if(!value)continue;
         if(![value isKindOfClass:NSArray.class]){if(error)*error=ImportError(TMCArchiveProjectInvalid,[key stringByAppendingString:@" 应为数组"]);return nil;}
         for(id item in value)if(![item isKindOfClass:NSString.class]){if(error)*error=ImportError(TMCArchiveProjectInvalid,[key stringByAppendingString:@" 应只包含字符串"]);return nil;}
