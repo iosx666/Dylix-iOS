@@ -22,19 +22,29 @@ TARGETS = re.compile(r"targets:(\s*)\[([^\]]*)\]")
 NEEDED = "arm64-ios"
 
 
+def normalize(items):
+    """去掉 lld 18 不认识的架构（如 arm64e.x1），并在缺少时补 arm64-ios。"""
+    kept = [item for item in items if "." not in item.split("-")[0]]
+    changed = len(kept) != len(items)
+    if any(item.startswith("arm64") for item in kept) and NEEDED not in kept:
+        kept.insert(0, NEEDED)
+        changed = True
+    return kept, changed
+
+
 def patch_text(text):
-    """给缺少 arm64-ios 的 targets 列表补一项，其余原样返回。"""
+    """规范化 targets 列表；其余内容原样保留。"""
     changed = [0]
 
     def fix(match):
         items = [item.strip() for item in match.group(2).split(",") if item.strip()]
-        if not items or NEEDED in items:
+        if not items:
             return match.group(0)
-        if not any(item.startswith("arm64e") for item in items):
+        kept, touched = normalize(items)
+        if not touched or not kept:
             return match.group(0)
-        items.insert(0, NEEDED)
         changed[0] += 1
-        return "targets:" + match.group(1) + "[ " + ", ".join(items) + " ]"
+        return "targets:" + match.group(1) + "[ " + ", ".join(kept) + " ]"
 
     return TARGETS.sub(fix, text), changed[0]
 
