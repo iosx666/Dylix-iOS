@@ -18,11 +18,7 @@ static BOOL TMCProcessReleaseSymbols(NSArray *link,NSString *relative,NSString *
   [NSFileManager.defaultManager moveItemAtPath:temporary toPath:keepRelease error:nil];
   TMCLog(log,"发布符号裁剪失败：链接状态=%d，完整=%lu 字节，裁剪=%lu 字节；已保留 %s\n",status,(unsigned long)full.length,(unsigned long)small.length,keepRelease.lastPathComponent.UTF8String);
   [NSFileManager.defaultManager removeItemAtPath:temporary error:nil];
-  NSString *reason=error&&*error?(*error).localizedDescription:@"裁剪链接未产出有效文件";
-  TMCLog(log,"发布符号裁剪已跳过：%s（本次使用未裁剪的完整动态库，代码不做任何改动）\n",reason.UTF8String);
-  [records addObject:@{@"file":relative,@"scheme":scheme,@"debugFile":debugRelative,@"beforeBytes":@(full.length),@"afterBytes":@(full.length),@"savedBytes":@0,@"stripped":@NO,@"fallback":reason?:@"unknown",@"runtimeSectionsVerified":@NO}];
-  if(error)*error=nil;
-  return YES;}
+  if(error&&!*error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:status?:1 userInfo:@{NSLocalizedDescriptionKey:@"发布符号裁剪失败，完整调试副本已保留；本次停止导出和打包。"}];return NO;}
  [NSFileManager.defaultManager removeItemAtPath:temporary error:nil];
  if(small.length>full.length){if(error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:1 userInfo:@{NSLocalizedDescriptionKey:@"裁剪副本异常增大，已停止打包并保留完整副本。"}];return NO;}
  if(![small writeToFile:path options:NSDataWritingAtomic error:error])return NO;
