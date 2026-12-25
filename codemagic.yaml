@@ -178,6 +178,14 @@ workflows:
     artifacts:
       - build/Dylix-unsigned.ipa
       - build/xcodebuild.log
+    # 构建产物直接发布到 GitHub Release，避免从 Codemagic CDN 慢速下载
+    publishing:
+      github_releases:
+        name: "Dylix $CM_TAG"
+        tag: $CM_TAG
+        draft: false
+        artifacts:
+          - build/Dylix-unsigned.ipa
 
   build-toolchain:
     name: Build iOS LLVM toolchain
