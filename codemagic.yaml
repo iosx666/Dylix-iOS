@@ -91,6 +91,11 @@ workflows:
         script: |
           set -e
           export PATH="$HOME/.cargo/bin:$PATH"
+          # 先刷新内置终端包和 guest 清单，再制作 RootFS。
+          python3 scripts/fetch_ish_packages.py
+          python3 scripts/fetch_reverse_tools.py
+          python3 scripts/prepare_download_resources.py
+          python3 scripts/prepare_dylix_tiers.py
           # 5 个工具链 xcframework 已随仓库提供，跳过 01-toolchain.sh（它会与上游发布物比对哈希并退出）
           ./scripts/mac/02-rootfs.sh
           ./scripts/mac/03-ish-headers.sh
@@ -152,6 +157,29 @@ workflows:
               (out / f"{stem}Resource.plist").write_bytes(plistlib.dumps({"version": version, "sha256": digest}))
               print(f"OK   bundled {target} ({target.stat().st_size} bytes, sha256={digest})")
           PY
+      - name: 校验内置终端工具
+        script: |
+          set -e
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          root = Path.cwd()
+          sys.path.insert(0, str(root / "scripts"))
+          from fetch_ish_packages import TOOLS
+          for stem in ("developer-tools", "reverse-tools"):
+              manifest = json.loads((root / f"DylixResources/iSH/{stem}.json").read_text(encoding="utf-8"))
+              archive = root / f"DylixResources/iSH/{stem}.tar"
+              if not archive.is_file() or hashlib.sha256(archive.read_bytes()).hexdigest() != manifest["sha256"]:
+                  raise SystemExit(f"ERROR: {stem} missing or SHA-256 mismatch")
+              if stem == "developer-tools":
+                  packages = {row["name"] for row in manifest["packages"]}
+                  if set(manifest["tools"]) != set(TOOLS) or not set(TOOLS) <= packages:
+                      raise SystemExit("ERROR: embedded terminal tool coverage is incomplete")
+              print(f"OK: embedded {stem} ({archive.stat().st_size} bytes, sha256={manifest['sha256']})")
+          PY
       - name: 编译 App（不签名）
         script: |
           set -o pipefail
@@ -176,6 +204,8 @@ workflows:
           cd ..
           ls -lh Dylix-unsigned.ipa
           python3 - <<'PY'
+          import hashlib
+          import json
           import os
           import plistlib
           import re
@@ -193,6 +223,13 @@ workflows:
           if actual != expected[0]:
               raise SystemExit(f"ERROR: 产物构建号 {actual!r} 与源码构建号 {expected[0]!r} 不一致")
           print(f"OK: IPA 与源码构建号一致 ({actual})")
+          with zipfile.ZipFile(root / "build/Dylix-unsigned.ipa") as archive:
+              for stem in ("developer-tools", "reverse-tools"):
+                  data = archive.read(f"Payload/Dylix.app/{stem}.tar")
+                  manifest = json.loads((root / f"DylixResources/iSH/{stem}.json").read_text(encoding="utf-8"))
+                  if hashlib.sha256(data).hexdigest() != manifest["sha256"]:
+                      raise SystemExit(f"ERROR: IPA 内的 {stem}.tar SHA-256 不匹配")
+                  print(f"OK: IPA 内置 {stem}.tar ({len(data)} bytes)")
           PY
     artifacts:
       - build/Dylix-unsigned.ipa

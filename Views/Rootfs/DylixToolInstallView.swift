@@ -164,7 +164,7 @@ struct DylixToolInstallView: View {
                     .disabled(!viewModel.isBooted || viewModel.inventory == nil || viewModel.isBusy)
                 }
             } footer: {
-                Text("全部安装会先尝试离线开发套件，再补装套件未提供的单项工具，并安装缺失的逆向套件与 iOS 26.0 / 27.2 SDK。安装成功后会按实际工具状态跳过重复项；套件失败时继续尝试单项安装。")
+                Text("全部安装会先使用 App 内置开发套件，再检查并跳过已提供的单项工具，随后安装缺失的逆向套件；iOS SDK 单独处理。终端工具无需联网，套件失败时才回退到单项 APK。")
             }
 
             sdkSection
@@ -178,9 +178,9 @@ struct DylixToolInstallView: View {
             }
 
             Section {
-                Text("逐项安装到当前 Linux 环境，使用所选软件源并由 apk 校验签名，首次安装需要联网。选择会持久保存，新会话按选择自动配置。卸载仅移除本页的安装记录，其他工具仍需要的依赖会保留；终端手动或套件安装的包不会直接删除。")
+                Text("完整套件已随 App 内置，首次打开终端或工具环境时自动离线安装。单项缺失或卸载后重装时使用所选软件源并由 apk 校验签名；其他工具仍需要的依赖会保留。")
                     .font(.caption).foregroundStyle(.secondary)
-                Text("从 dylib.cn 下载并校验后在本页安装，不自动跳转终端。下载缓存全局共用；工具持久保存在 Linux 环境中，新会话会按已选套件自动配置。卸载作用于当前环境并关闭新环境自动安装，其他已有独立环境保留。")
+                Text("套件直接读取 App 内置归档并校验 SHA-256，无需下载或跳转终端。工具持久保存在 Linux 环境中；卸载作用于当前环境并关闭自动恢复，其他已有独立环境保留。")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -262,7 +262,7 @@ struct DylixToolInstallView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tier.title).font(.body)
-                    Text("\(tier.detail)\n\(installed ? "已安装 · 点击管理" : "未安装 · 点击下载") · \(ByteCountFormatter.string(fromByteCount: Int64(tier.bytes), countStyle: .file))")
+                    Text("\(tier.detail)\n\(installed ? "已安装 · 点击管理" : "未安装 · 点击离线安装") · \(ByteCountFormatter.string(fromByteCount: Int64(tier.bytes), countStyle: .file))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -314,7 +314,8 @@ final class DylixToolInstallViewModel: ObservableObject {
 
     var installAllDetail: String {
         let pending = DylixToolBatch.pending(inventory: inventory ?? [:], sdkInstalled: DylixSDK26Installer.isInstalled, sdk27Installed: DylixSDK27Installer.isInstalled, sdk273Installed: DylixSDK273Installer.isInstalled)
-        return "将顺序处理 \(pending.count) 项：先尝试约 136 MiB 的离线开发工具套件；成功后会重新检查并跳过套件已提供的单项工具，只补缺失项。套件失败时保留原始错误并继续尝试单项 APK。另有逆向工具包与 iOS 26.0 / 27.2 / 27.3 SDK。"
+        let size = ByteCountFormatter.string(fromByteCount: Int64(DylixToolTiers.developerTools.bytes), countStyle: .file)
+        return "将顺序处理 \(pending.count) 项：先使用 App 内置的 \(size) 开发工具套件；成功后重新检查并跳过已提供的单项工具，只补缺失项。套件失败时才回退到单项 APK。另有内置逆向工具包与单独处理的 iOS SDK。"
     }
 
     func refresh() {

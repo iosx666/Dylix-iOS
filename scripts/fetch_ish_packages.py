@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare an optional OFFICIAL, signed Alpine developer-tool kit.
+"""Prepare the embedded OFFICIAL, signed Alpine developer-tool kit.
 
 Official APKs plus the separately built standalone ldid with matching source.
 No third-party mirrors, installers, or host command execution by the guest.
@@ -9,7 +9,8 @@ import argparse,concurrent.futures,hashlib,io,json,re,subprocess,tarfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://dl-cdn.alpinelinux.org/alpine/v3.21/'
-TOOLS=['python3','py3-pip','nodejs','npm','git','curl','binutils','file','make','patch','tar','xz','zip','unzip','dpkg','llvm19','libplist','bash']
+# 与 DXLinuxPackages 保持一致：默认共享终端的全部单项工具都由本离线包覆盖。
+TOOLS=['python3','py3-pip','nodejs','npm','git','curl','wget','bash','make','patch','file','binutils','llvm19','dpkg','libplist-util','zip','unzip','xz','tar','jq','ripgrep','openssl']
 def download(url,path):
  if path.is_file() and path.stat().st_size:return
  temporary=path.with_suffix(path.suffix+'.partial')

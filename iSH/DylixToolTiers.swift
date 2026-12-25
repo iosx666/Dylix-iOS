@@ -92,19 +92,20 @@ enum DylixToolTiers {
         let installedMarker: String
     }
 
-    /// developer-tools: 142,069,760 bytes; 18 top-level tools; 63 pinned
+    /// developer-tools: 144,281,600 bytes; 22 top-level tools; 69 pinned
     /// APKs inside (see `DylixResources/iSH/developer-tools.json`).
     /// The kit is only valid on Alpine 3.21 — enforced by
     /// `installDeveloperToolsArchive` via the `.dylix-rootfs-v1` marker.
     static let developerTools = ArchiveTier(
         id: "developer-tools", title: "开发工具",
         detail: "Python · Node/npm · Git · curl · dpkg · LLVM · ldid",
-        tools: ["python3", "py3-pip", "nodejs", "npm", "git", "curl", "binutils", "file",
-                "make", "patch", "tar", "xz", "zip", "unzip", "dpkg", "llvm19", "libplist", "bash"],
-        file: "developer-tools-8cd9837844908fea.tar",
-        bytes: 142_069_760,
-        sha256: "8cd9837844908fea8e8fa29d3850c20951be61847604b816af99056bac844870",
-        url: "https://dylib.cn/downloads/dylix/v1/developer-tools-8cd9837844908fea.tar",
+        tools: ["python3", "py3-pip", "nodejs", "npm", "git", "curl", "wget", "bash",
+                "make", "patch", "file", "binutils", "llvm19", "dpkg", "libplist-util",
+                "zip", "unzip", "xz", "tar", "jq", "ripgrep", "openssl"],
+        file: "developer-tools-344216f3d34c2807.tar",
+        bytes: 144_281_600,
+        sha256: "344216f3d34c2807dbb02bafe06653e128d157048cb0aa7842f02887a131be5f",
+        url: "https://dylib.cn/downloads/dylix/v1/developer-tools-344216f3d34c2807.tar",
         installedMarker: "DYLIX_DEVELOPER_TOOLS_INSTALLED"
     )
 
@@ -354,15 +355,28 @@ final class DylixPinnedResourceStore {
     private let stampLock = NSLock()
 
     func verifiedPath(for identifier: String) -> String? {
-        guard let entry = Self.entry(for: identifier),
-              let dir = Self.directory()
-        else { return nil }
-        let path = (dir as NSString).appendingPathComponent(entry.file)
+        guard let entry = Self.entry(for: identifier) else { return nil }
+        var candidates: [String] = []
+        // Xcode 将单独资源放在 IPA 根目录；scripts/build.py 使用 iSH/ 子目录。
+        if let url = Bundle.main.url(forResource: identifier, withExtension: "tar") {
+            candidates.append(url.path)
+        }
+        if let url = Bundle.main.url(forResource: identifier, withExtension: "tar", subdirectory: "iSH") {
+            candidates.append(url.path)
+        }
+        if let dir = Self.directory() {
+            candidates.append((dir as NSString).appendingPathComponent(entry.file))
+        }
+        for path in candidates where isVerifiedFile(path, entry: entry) { return path }
+        return nil
+    }
+
+    private func isVerifiedFile(_ path: String, entry: Entry) -> Bool {
         guard let attrs = try? FileManager.default.attributesOfItem(atPath: path),
               let type = attrs[.type] as? FileAttributeType, type == .typeRegular,
               let size = attrs[.size] as? NSNumber, size.uint64Value == entry.bytes,
               path == (path as NSString).resolvingSymlinksInPath
-        else { return nil }
+        else { return false }
         let stamp: [AnyHashable] = [
             attrs[.systemFileNumber] as? NSNumber ?? 0,
             attrs[.size] as? NSNumber ?? 0,
@@ -373,12 +387,12 @@ final class DylixPinnedResourceStore {
         let known = verifiedStamps[path] == stamp
         stampLock.unlock()
         if !known {
-            guard DylixRootCatalog.sha256Hex(ofFileAtPath: path) == entry.sha256 else { return nil }
+            guard DylixRootCatalog.sha256Hex(ofFileAtPath: path) == entry.sha256 else { return false }
             stampLock.lock()
             verifiedStamps[path] = stamp
             stampLock.unlock()
         }
-        return path
+        return true
     }
 
     /// Fetch (download if absent) and return the verified path.

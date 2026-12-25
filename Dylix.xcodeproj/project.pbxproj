@@ -23,6 +23,8 @@
 		E5D1B1062F9000000000B106 /* SDK27.zip in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1062F9000000000C106 /* SDK27.zip */; };
 		E5D1B1072F9000000000B107 /* SDK273.zip in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1072F9000000000C107 /* SDK273.zip */; };
 		E5D1B1082F9000000000B108 /* SDK273Resource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1082F9000000000C108 /* SDK273Resource.plist */; };
+		F4A350000000000000000002 /* developer-tools.tar in Resources */ = {isa = PBXBuildFile; fileRef = F4A350000000000000000001 /* developer-tools.tar */; };
+		F4A350000000000000000004 /* reverse-tools.tar in Resources */ = {isa = PBXBuildFile; fileRef = F4A350000000000000000003 /* reverse-tools.tar */; };
 		F4A340000000000000000002 /* DownloadResources.json in Resources */ = {isa = PBXBuildFile; fileRef = F4A340000000000000000001 /* DownloadResources.json */; };
 		21FED4B7BB6F6D9476C9992E /* VoiceProvider+System.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88993FC8E3F0199C6638F664 /* VoiceProvider+System.swift */; };
 		241D530017827D7F0EB604DE /* VoiceProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2941B643B8A2F048A2B154E /* VoiceProviderFactory.swift */; };
@@ -2006,6 +2008,8 @@
 		E5D1C1062F9000000000C106 /* SDK27.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; name = SDK27.zip; path = build/sdk-bundle/SDK27.zip; sourceTree = SOURCE_ROOT; };
 		E5D1C1072F9000000000C107 /* SDK273.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; name = SDK273.zip; path = build/sdk-bundle/SDK273.zip; sourceTree = SOURCE_ROOT; };
 		E5D1C1082F9000000000C108 /* SDK273Resource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDK273Resource.plist; path = build/sdk-bundle/SDK273Resource.plist; sourceTree = SOURCE_ROOT; };
+		F4A350000000000000000001 /* developer-tools.tar */ = {isa = PBXFileReference; lastKnownFileType = archive.tar; name = "developer-tools.tar"; path = DylixResources/iSH/developer-tools.tar; sourceTree = SOURCE_ROOT; };
+		F4A350000000000000000003 /* reverse-tools.tar */ = {isa = PBXFileReference; lastKnownFileType = archive.tar; name = "reverse-tools.tar"; path = DylixResources/iSH/reverse-tools.tar; sourceTree = SOURCE_ROOT; };
 		F4A340000000000000000001 /* DownloadResources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = DownloadResources.json; path = DylixResources/DownloadResources.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -2316,6 +2320,8 @@
 				E5D1C1062F9000000000C106 /* SDK27.zip */,
 				E5D1C1072F9000000000C107 /* SDK273.zip */,
 				E5D1C1082F9000000000C108 /* SDK273Resource.plist */,
+				F4A350000000000000000001 /* developer-tools.tar */,
+				F4A350000000000000000003 /* reverse-tools.tar */,
 				F4A340000000000000000001 /* DownloadResources.json */,
 				F4A340000000000000000017 /* extraCommandsDictionary.plist */,
 				F4A340000000000000000016 /* commandDictionary.plist */,
@@ -4152,6 +4158,8 @@
 				E5D1B1062F9000000000B106 /* SDK27.zip in Resources */,
 				E5D1B1072F9000000000B107 /* SDK273.zip in Resources */,
 				E5D1B1082F9000000000B108 /* SDK273Resource.plist in Resources */,
+				F4A350000000000000000002 /* developer-tools.tar in Resources */,
+				F4A350000000000000000004 /* reverse-tools.tar in Resources */,
 				F4A340000000000000000002 /* DownloadResources.json in Resources */,
 				F4A340000000000000000027 /* extraCommandsDictionary.plist in Resources */,
 				F4A340000000000000000026 /* commandDictionary.plist in Resources */,

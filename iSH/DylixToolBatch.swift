@@ -19,10 +19,9 @@
 //    it is nil, `installSDK26Step` falls back to that installer instead of
 //    failing with "安装器未接入".
 //  - Auto-install (`autoInstallForSession`) mirrors
-//    `TFAIISHRuntime.autoInstallForSession`: when the user preference
-//    `DylixISHDeveloperToolsAutoload` / `DylixISHReverseToolsAutoload`
-//    is on, a missing tier is installed once per session; a failure
-//    clears the "seen" mark so the next terminal open retries.
+//    `TFAIISHRuntime.autoInstallForSession`: bundled tiers install by
+//    default on terminal open; an explicit uninstall disables autoload.
+//    A failure clears the "seen" mark so the next terminal open retries.
 //
 
 import Foundation
@@ -464,13 +463,11 @@ actor DylixToolBatch {
 
     private var autoInstalledSessions: Set<String> = []
 
-    /// Called when a terminal opens. Installs at most one missing tier
-    /// per call (Dylix returns after starting the first); preferences
-    /// are `DylixISHDeveloperToolsAutoload` /
-    /// `DylixISHReverseToolsAutoload`. A failed auto-install clears the
-    /// seen mark so the next terminal open retries. When no tier is
-    /// missing, selected packages (`DylixISHSelectedPackages`) are
-    /// installed one at a time (`autoInstallPackages`).
+    /// Called when a terminal opens. Installs every missing bundled tier in
+    /// one initialization pass; an explicit uninstall disables autoload.
+    /// A failed auto-install clears the seen mark so the next terminal open
+    /// retries. When no tier is missing, selected packages are installed
+    /// through `autoInstallPackages`.
     func autoInstallForSession(_ sessionId: String) async {
         let key = DylixRootCatalog.sessionKey(for: sessionId)
         guard !autoInstalledSessions.contains(key) else { return }
@@ -483,16 +480,17 @@ actor DylixToolBatch {
         for tier in DylixToolTiers.archiveTiers {
             let preference = tier.id == "developer-tools"
                 ? "DylixISHDeveloperToolsAutoload" : "DylixISHReverseToolsAutoload"
-            guard UserDefaults.standard.bool(forKey: preference),
-                  inventory[tier.id]?.installed != true
+            let autoload = UserDefaults.standard.object(forKey: preference) == nil
+                ? true : UserDefaults.standard.bool(forKey: preference)
+            guard autoload, inventory[tier.id]?.installed != true
             else { continue }
             autoInstalledSessions.insert(key)
             do {
                 try await install(tier.id, sessionId: sessionId)
             } catch {
                 autoInstalledSessions.remove(key)
+                return
             }
-            return
         }
         await autoInstallPackages(sessionId: sessionId, inventory: inventory)
     }

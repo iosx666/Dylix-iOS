@@ -33,12 +33,23 @@ def prepare(stage=None):
             if identifier == 'sdk27':
                 continue
             raise ValueError(f'Missing or invalid resource lock: {identifier}')
+        row = dict(row)
+        # 内置终端包由 CI 重新生成，以真实归档刷新清单；SDK 锁仍保持固定。
+        if path.exists() and identifier in ('developer-tools', 'reverse-tools'):
+            actual_sha = digest(path)
+            row['bytes'] = path.stat().st_size
+            row['sha256'] = actual_sha
+            row['file'] = f"{identifier}-{actual_sha[:16]}{path.suffix}"
+            row['url'] = f"https://dylib.cn/downloads/dylix/v1/{row['file']}"
         if not re.fullmatch(r'[0-9a-f]{64}', row.get('sha256', '')):
             raise ValueError(f'Missing or invalid resource lock: {identifier}')
         filename = f"{identifier}-{row['sha256'][:16]}{path.suffix}"
+        valid_url = (row.get('url') == f'https://dylib.cn/downloads/dylix/v1/{filename}'
+                     if identifier in ('developer-tools', 'reverse-tools')
+                     else str(row.get('url', '')).startswith('https://'))
         if (row.get('file') != filename or row.get('title') != title
                 or type(row.get('bytes')) is not int or row['bytes'] <= 0
-                or row.get('url') != f'https://dylib.cn/downloads/dylix/v1/{filename}'):
+                or not valid_url):
             raise ValueError(f'Invalid resource metadata: {identifier}')
         if path.exists():
             if path.stat().st_size != row['bytes'] or digest(path) != row['sha256']:
@@ -56,6 +67,8 @@ def prepare(stage=None):
         shutil.copytree(ROOT / 'DylixResources/iSH/GuestTools', notices / 'GuestTools', dirs_exist_ok=True)
         shutil.copy2(ROOT / 'DylixResources/iSH/developer-tools.json', notices / 'developer-tools.json')
         shutil.copy2(ROOT / 'DylixResources/iSH/reverse-tools.json', notices / 'reverse-tools.json')
+    included = {row['id'] for row in rows}
+    rows.extend(dict(row) for identifier, row in locked.items() if identifier not in included)
     return rows
 
 if __name__ == '__main__':

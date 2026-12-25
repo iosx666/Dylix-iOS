@@ -6,16 +6,20 @@ import sys,tarfile,json,re,hashlib,concurrent.futures
 from pathlib import Path
 from fetch_ish_packages import download
 base='https://dl-cdn.alpinelinux.org/alpine/edge/'
-cache=Path('/tmp/dylix-alpine-reverse');cache.mkdir(exist_ok=True)
+cache=Path('/tmp/dylix-alpine-reverse');cache.mkdir(parents=True,exist_ok=True)
 # Default is reproducible: restore the checked-in version, never silently move edge.
 manifest_path=Path(__file__).resolve().parents[1]/'DylixResources/iSH/reverse-tools.json'
 if manifest_path.exists() and '--refresh' not in sys.argv:
- manifest=json.loads(manifest_path.read_text());rows=manifest['packages']
+ manifest=json.loads(manifest_path.read_text());target=manifest_path.with_suffix('.tar')
+ # 上游 edge 会删除旧 APK；仓库内已校验归档直接复用，不再依赖失效链接。
+ if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest()==manifest['sha256']:
+  print('Using verified embedded reverse kit: '+manifest['sha256']);raise SystemExit(0)
+ rows=manifest['packages']
  for row in rows:
   path=cache/row['file'];download(row['url'],path)
   if hashlib.sha256(path.read_bytes()).hexdigest()!=row['sha256']:
    raise SystemExit('Pinned package hash mismatch: '+row['file'])
- target=manifest_path.with_suffix('.tar');temporary=target.with_suffix('.tar.partial')
+ temporary=target.with_suffix('.tar.partial')
  with tarfile.open(temporary,'w') as archive:
   for row in rows:
    path=cache/row['file'];item=archive.gettarinfo(str(path),arcname='packages/'+row['file']);item.uid=item.gid=0;item.uname=item.gname='root';item.mtime=0;item.mode=0o644  # pin mode: gettarinfo copies the on-disk mode, so without this the tar sha256 depends on the downloader's umask (reproduced 2026-11-11: 0660 cache -> pinned-hash mismatch; PAX + 0644 reproduces the pinned sha)

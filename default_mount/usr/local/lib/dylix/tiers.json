@@ -12,7 +12,7 @@
     "id": "sdk26",
     "sha256": "3671d08c6cc54298517126494b38dab4829fd8235ba240ba913d74a17f71def7",
     "title": "iOS 26.0 SDK",
-    "url": "https://dylib.cn/downloads/dylix/v1/sdk26-3671d08c6cc54298.zip"
+    "url": "https://github.com/iosx666/Dylix-iOS/releases/download/sdk-26.0/sdk26-3671d08c6cc54298.zip"
   },
   "tiers": [
     {
@@ -22,8 +22,8 @@
         "otool": "llvm-otool"
       },
       "architecture": "aarch64",
-      "bytes": 142069760,
-      "file": "developer-tools-8cd9837844908fea.tar",
+      "bytes": 144281600,
+      "file": "developer-tools-344216f3d34c2807.tar",
       "guestTools": {
         "ldid": {
           "architecture": "aarch64-linux-musl",
@@ -148,20 +148,20 @@
           "version": "1.1.1-r0"
         },
         {
-          "bytes": 524953,
-          "file": "busybox-1.37.0-r14.apk",
+          "bytes": 524961,
+          "file": "busybox-1.37.0-r15.apk",
           "license": "GPL-2.0-only",
           "name": "busybox",
-          "sha256": "35e35183161c613ef50c61fcd96a0bee1a4d4ac60127d4c4941e83c0e0cdf028",
-          "version": "1.37.0-r14"
+          "sha256": "2e68f256500e52f2a99b82d19a9499fa8bd8c4ef5621eeec0a575618811b9130",
+          "version": "1.37.0-r15"
         },
         {
-          "bytes": 1489,
-          "file": "busybox-binsh-1.37.0-r14.apk",
+          "bytes": 1491,
+          "file": "busybox-binsh-1.37.0-r15.apk",
           "license": "GPL-2.0-only",
           "name": "busybox-binsh",
-          "sha256": "4c1cbdf0ca3703f05c6bb3f5d239243c6eb0ecfe8a2d852d41e2db66de52e446",
-          "version": "1.37.0-r14"
+          "sha256": "172a21fac20f22e96424f187bf5bc8a57bf515180693df1f0225c19aeffd13d5",
+          "version": "1.37.0-r15"
         },
         {
           "bytes": 111543,
@@ -252,6 +252,14 @@
           "version": "2.14-r4"
         },
         {
+          "bytes": 151812,
+          "file": "jq-1.8.2-r0.apk",
+          "license": "MIT",
+          "name": "jq",
+          "sha256": "ec1478ef3bad66a15da9481e5f8c660b040e68cb142e7f54c7d08ab60da498d0",
+          "version": "1.8.2-r0"
+        },
+        {
           "bytes": 35333,
           "file": "libbz2-1.0.8-r6.apk",
           "license": "bzip2-1.0.6",
@@ -276,20 +284,20 @@
           "version": "8.14.1-r3"
         },
         {
-          "bytes": 63711,
-          "file": "libexpat-2.10.0-r0.apk",
+          "bytes": 65996,
+          "file": "libexpat-2.11.0-r0.apk",
           "license": "MIT",
           "name": "libexpat",
-          "sha256": "2352b71e3e94d18a97ca28de2e2f36fcf2cb259344377cf8f65ac24406051302",
-          "version": "2.10.0-r0"
+          "sha256": "74c1fe2f0dbae0669caa39b900503cd943b7bb12ac7a597fdd64a3488a2f944c",
+          "version": "2.11.0-r0"
         },
         {
-          "bytes": 17532,
-          "file": "libffi-3.4.7-r0.apk",
+          "bytes": 19010,
+          "file": "libffi-3.8.2-r0.apk",
           "license": "MIT",
           "name": "libffi",
-          "sha256": "814579137f32e94e54370f2e5d93d992c4148515b426c168e87102d4d6f6ddc6",
-          "version": "3.4.7-r0"
+          "sha256": "f97a7174a3189e14759bde01dd489cb6f28b68f2e539b27b9a9f23dfdff1f48f",
+          "version": "3.8.2-r0"
         },
         {
           "bytes": 66943,
@@ -348,6 +356,14 @@
           "version": "2.6.0-r1"
         },
         {
+          "bytes": 6454,
+          "file": "libplist-util-2.6.0-r1.apk",
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "name": "libplist-util",
+          "sha256": "ee6a2b5470d124f767532ce80b85ea9dca46b22b3d2361a6884bdded44ac06f8",
+          "version": "2.6.0-r1"
+        },
+        {
           "bytes": 55309,
           "file": "libpsl-0.21.5-r3.apk",
           "license": "MIT",
@@ -380,12 +396,12 @@
           "version": "1.2-r0"
         },
         {
-          "bytes": 497125,
-          "file": "libxml2-2.13.9-r1.apk",
+          "bytes": 497648,
+          "file": "libxml2-2.13.9-r2.apk",
           "license": "MIT",
           "name": "libxml2",
-          "sha256": "b9b92d15447ab9aafd8a1290a2397605a7d440986ed95f61acd5b8bcb76ce69f",
-          "version": "2.13.9-r1"
+          "sha256": "b139eef3e0e0097eb8096fb5b4a0c3b27d43f2900cc432135e04a763fe81d557",
+          "version": "2.13.9-r2"
         },
         {
           "bytes": 36002998,
@@ -452,12 +468,12 @@
           "version": "1.69.0-r0"
         },
         {
-          "bytes": 17427775,
-          "file": "nodejs-22.23.4-r0.apk",
+          "bytes": 17429348,
+          "file": "nodejs-22.23.5-r0.apk",
           "license": "MIT",
           "name": "nodejs",
-          "sha256": "66eef6825c7d03ef47448abd25ab806ea2df239b8e6756ea483d04f6c658a524",
-          "version": "22.23.4-r0"
+          "sha256": "efde18f3688b725e05d0836303fdf87106531741ffd483637aadbde3a515df7b",
+          "version": "22.23.5-r0"
         },
         {
           "bytes": 2184455,
@@ -466,6 +482,22 @@
           "name": "npm",
           "sha256": "44036c39c05a5784b80805847d216e57a247f51868781a574e4c741235bba951",
           "version": "10.9.1-r0"
+        },
+        {
+          "bytes": 184236,
+          "file": "oniguruma-6.9.9-r0.apk",
+          "license": "BSD-2-Clause",
+          "name": "oniguruma",
+          "sha256": "70ee737bf0b3dd2c33bb83b2c0dea0158d24ada18234d18947e003593233cde2",
+          "version": "6.9.9-r0"
+        },
+        {
+          "bytes": 321045,
+          "file": "openssl-3.3.7-r2.apk",
+          "license": "Apache-2.0",
+          "name": "openssl",
+          "sha256": "c51751e76d2594f32f04e00678b5678c5a285904b89b6207fb7d15574e508833",
+          "version": "3.3.7-r2"
         },
         {
           "bytes": 83059,
@@ -532,6 +564,14 @@
           "version": "8.2.13-r0"
         },
         {
+          "bytes": 1345821,
+          "file": "ripgrep-14.1.1-r0.apk",
+          "license": "MIT OR Unlicense",
+          "name": "ripgrep",
+          "sha256": "4491576f6fb3ae0cff20a0369bc0cb59f3b1af925bef9f10b76b0fae0c8d8d6b",
+          "version": "14.1.1-r0"
+        },
+        {
           "bytes": 48302,
           "file": "simdjson-3.10.1-r0.apk",
           "license": "Apache-2.0",
@@ -572,20 +612,28 @@
           "version": "6.0-r15"
         },
         {
-          "bytes": 69776,
-          "file": "xz-5.8.4-r0.apk",
-          "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
-          "name": "xz",
-          "sha256": "0f8ad8c11ec357b548befc90bb7b46305ceef36953aae9909a6a97f671add3da",
-          "version": "5.8.4-r0"
+          "bytes": 215817,
+          "file": "wget-1.25.0-r0.apk",
+          "license": "GPL-3.0-or-later WITH OpenSSL-Exception",
+          "name": "wget",
+          "sha256": "864cf949de00152a55b0c05c4dcf7b652262a4682037f6f8a41067687e6b71b3",
+          "version": "1.25.0-r0"
         },
         {
-          "bytes": 117290,
-          "file": "xz-libs-5.8.4-r0.apk",
+          "bytes": 69815,
+          "file": "xz-5.8.5-r0.apk",
+          "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+          "name": "xz",
+          "sha256": "8373f75e40baffa6634fe64f68b430c115d8c3e2f1fa54aec826ed43e0ab206d",
+          "version": "5.8.5-r0"
+        },
+        {
+          "bytes": 118641,
+          "file": "xz-libs-5.8.5-r0.apk",
           "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
           "name": "xz-libs",
-          "sha256": "d110bed012e0902491ea8ca186a28fd1fdef026405434e10aee0c6f87bbcca4d",
-          "version": "5.8.4-r0"
+          "sha256": "c0a16cf894fdf519b2267c34243452c3fed9120dd9d528eafda7ce249c1212b1",
+          "version": "5.8.5-r0"
         },
         {
           "bytes": 187657,
@@ -604,16 +652,16 @@
           "version": "1.4-r0"
         },
         {
-          "bytes": 357295,
-          "file": "zstd-libs-1.5.6-r2.apk",
+          "bytes": 337198,
+          "file": "zstd-libs-1.6.0-r1.apk",
           "license": "BSD-3-Clause OR GPL-2.0-or-later",
           "name": "zstd-libs",
-          "sha256": "2a15740cf272bf3babb438b675f0f894da0b4fa07b42dd86d0d07aee69378251",
-          "version": "1.5.6-r2"
+          "sha256": "139aa97b7eb459a70f97f59ad7072b1cddd2ca607e4950d4f9b4b9c2f581a226",
+          "version": "1.6.0-r1"
         }
       ],
       "repository": "https://dl-cdn.alpinelinux.org/alpine/v3.21/",
-      "sha256": "8cd9837844908fea8e8fa29d3850c20951be61847604b816af99056bac844870",
+      "sha256": "344216f3d34c2807dbb02bafe06653e128d157048cb0aa7842f02887a131be5f",
       "signatureVerification": "Alpine apk verification required; never --allow-untrusted",
       "title": "开发工具",
       "tools": [
@@ -623,20 +671,24 @@
         "npm",
         "git",
         "curl",
-        "binutils",
-        "file",
+        "wget",
+        "bash",
         "make",
         "patch",
-        "tar",
-        "xz",
+        "file",
+        "binutils",
+        "llvm19",
+        "dpkg",
+        "libplist-util",
         "zip",
         "unzip",
-        "dpkg",
-        "llvm19",
-        "libplist",
-        "bash"
+        "xz",
+        "tar",
+        "jq",
+        "ripgrep",
+        "openssl"
       ],
-      "url": "https://dylib.cn/downloads/dylix/v1/developer-tools-8cd9837844908fea.tar"
+      "url": "https://dylib.cn/downloads/dylix/v1/developer-tools-344216f3d34c2807.tar"
     },
     {
       "aliases": {},

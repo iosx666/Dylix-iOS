@@ -8,21 +8,25 @@
     "npm",
     "git",
     "curl",
-    "binutils",
-    "file",
+    "wget",
+    "bash",
     "make",
     "patch",
-    "tar",
-    "xz",
+    "file",
+    "binutils",
+    "llvm19",
+    "dpkg",
+    "libplist-util",
     "zip",
     "unzip",
-    "dpkg",
-    "llvm19",
-    "libplist",
-    "bash"
+    "xz",
+    "tar",
+    "jq",
+    "ripgrep",
+    "openssl"
   ],
   "signatureVerification": "Alpine apk verification required; never --allow-untrusted",
-  "sha256": "8cd9837844908fea8e8fa29d3850c20951be61847604b816af99056bac844870",
+  "sha256": "344216f3d34c2807dbb02bafe06653e128d157048cb0aa7842f02887a131be5f",
   "packages": [
     {
       "name": "acl-libs",
@@ -76,21 +80,21 @@
     },
     {
       "name": "busybox",
-      "version": "1.37.0-r14",
-      "file": "busybox-1.37.0-r14.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/busybox-1.37.0-r14.apk",
-      "sha256": "35e35183161c613ef50c61fcd96a0bee1a4d4ac60127d4c4941e83c0e0cdf028",
-      "bytes": 524953,
+      "version": "1.37.0-r15",
+      "file": "busybox-1.37.0-r15.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/busybox-1.37.0-r15.apk",
+      "sha256": "2e68f256500e52f2a99b82d19a9499fa8bd8c4ef5621eeec0a575618811b9130",
+      "bytes": 524961,
       "license": "GPL-2.0-only",
       "origin": "busybox"
     },
     {
       "name": "busybox-binsh",
-      "version": "1.37.0-r14",
-      "file": "busybox-binsh-1.37.0-r14.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/busybox-binsh-1.37.0-r14.apk",
-      "sha256": "4c1cbdf0ca3703f05c6bb3f5d239243c6eb0ecfe8a2d852d41e2db66de52e446",
-      "bytes": 1489,
+      "version": "1.37.0-r15",
+      "file": "busybox-binsh-1.37.0-r15.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/busybox-binsh-1.37.0-r15.apk",
+      "sha256": "172a21fac20f22e96424f187bf5bc8a57bf515180693df1f0225c19aeffd13d5",
+      "bytes": 1491,
       "license": "GPL-2.0-only",
       "origin": "busybox"
     },
@@ -205,6 +209,16 @@
       "origin": "jansson"
     },
     {
+      "name": "jq",
+      "version": "1.8.2-r0",
+      "file": "jq-1.8.2-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/jq-1.8.2-r0.apk",
+      "sha256": "ec1478ef3bad66a15da9481e5f8c660b040e68cb142e7f54c7d08ab60da498d0",
+      "bytes": 151812,
+      "license": "MIT",
+      "origin": "jq"
+    },
+    {
       "name": "libbz2",
       "version": "1.0.8-r6",
       "file": "libbz2-1.0.8-r6.apk",
@@ -236,21 +250,21 @@
     },
     {
       "name": "libexpat",
-      "version": "2.10.0-r0",
-      "file": "libexpat-2.10.0-r0.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libexpat-2.10.0-r0.apk",
-      "sha256": "2352b71e3e94d18a97ca28de2e2f36fcf2cb259344377cf8f65ac24406051302",
-      "bytes": 63711,
+      "version": "2.11.0-r0",
+      "file": "libexpat-2.11.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libexpat-2.11.0-r0.apk",
+      "sha256": "74c1fe2f0dbae0669caa39b900503cd943b7bb12ac7a597fdd64a3488a2f944c",
+      "bytes": 65996,
       "license": "MIT",
       "origin": "expat"
     },
     {
       "name": "libffi",
-      "version": "3.4.7-r0",
-      "file": "libffi-3.4.7-r0.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libffi-3.4.7-r0.apk",
-      "sha256": "814579137f32e94e54370f2e5d93d992c4148515b426c168e87102d4d6f6ddc6",
-      "bytes": 17532,
+      "version": "3.8.2-r0",
+      "file": "libffi-3.8.2-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libffi-3.8.2-r0.apk",
+      "sha256": "f97a7174a3189e14759bde01dd489cb6f28b68f2e539b27b9a9f23dfdff1f48f",
+      "bytes": 19010,
       "license": "MIT",
       "origin": "libffi"
     },
@@ -325,6 +339,16 @@
       "origin": "libplist"
     },
     {
+      "name": "libplist-util",
+      "version": "2.6.0-r1",
+      "file": "libplist-util-2.6.0-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/aarch64/libplist-util-2.6.0-r1.apk",
+      "sha256": "ee6a2b5470d124f767532ce80b85ea9dca46b22b3d2361a6884bdded44ac06f8",
+      "bytes": 6454,
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "origin": "libplist"
+    },
+    {
       "name": "libpsl",
       "version": "0.21.5-r3",
       "file": "libpsl-0.21.5-r3.apk",
@@ -366,11 +390,11 @@
     },
     {
       "name": "libxml2",
-      "version": "2.13.9-r1",
-      "file": "libxml2-2.13.9-r1.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libxml2-2.13.9-r1.apk",
-      "sha256": "b9b92d15447ab9aafd8a1290a2397605a7d440986ed95f61acd5b8bcb76ce69f",
-      "bytes": 497125,
+      "version": "2.13.9-r2",
+      "file": "libxml2-2.13.9-r2.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libxml2-2.13.9-r2.apk",
+      "sha256": "b139eef3e0e0097eb8096fb5b4a0c3b27d43f2900cc432135e04a763fe81d557",
+      "bytes": 497648,
       "license": "MIT",
       "origin": "libxml2"
     },
@@ -456,11 +480,11 @@
     },
     {
       "name": "nodejs",
-      "version": "22.23.4-r0",
-      "file": "nodejs-22.23.4-r0.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/nodejs-22.23.4-r0.apk",
-      "sha256": "66eef6825c7d03ef47448abd25ab806ea2df239b8e6756ea483d04f6c658a524",
-      "bytes": 17427775,
+      "version": "22.23.5-r0",
+      "file": "nodejs-22.23.5-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/nodejs-22.23.5-r0.apk",
+      "sha256": "efde18f3688b725e05d0836303fdf87106531741ffd483637aadbde3a515df7b",
+      "bytes": 17429348,
       "license": "MIT",
       "origin": "nodejs"
     },
@@ -473,6 +497,26 @@
       "bytes": 2184455,
       "license": "Artistic-2.0",
       "origin": "npm"
+    },
+    {
+      "name": "oniguruma",
+      "version": "6.9.9-r0",
+      "file": "oniguruma-6.9.9-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/oniguruma-6.9.9-r0.apk",
+      "sha256": "70ee737bf0b3dd2c33bb83b2c0dea0158d24ada18234d18947e003593233cde2",
+      "bytes": 184236,
+      "license": "BSD-2-Clause",
+      "origin": "oniguruma"
+    },
+    {
+      "name": "openssl",
+      "version": "3.3.7-r2",
+      "file": "openssl-3.3.7-r2.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/openssl-3.3.7-r2.apk",
+      "sha256": "c51751e76d2594f32f04e00678b5678c5a285904b89b6207fb7d15574e508833",
+      "bytes": 321045,
+      "license": "Apache-2.0",
+      "origin": "openssl"
     },
     {
       "name": "patch",
@@ -555,6 +599,16 @@
       "origin": "readline"
     },
     {
+      "name": "ripgrep",
+      "version": "14.1.1-r0",
+      "file": "ripgrep-14.1.1-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/aarch64/ripgrep-14.1.1-r0.apk",
+      "sha256": "4491576f6fb3ae0cff20a0369bc0cb59f3b1af925bef9f10b76b0fae0c8d8d6b",
+      "bytes": 1345821,
+      "license": "MIT OR Unlicense",
+      "origin": "ripgrep"
+    },
+    {
       "name": "simdjson",
       "version": "3.10.1-r0",
       "file": "simdjson-3.10.1-r0.apk",
@@ -605,22 +659,32 @@
       "origin": "unzip"
     },
     {
+      "name": "wget",
+      "version": "1.25.0-r0",
+      "file": "wget-1.25.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/wget-1.25.0-r0.apk",
+      "sha256": "864cf949de00152a55b0c05c4dcf7b652262a4682037f6f8a41067687e6b71b3",
+      "bytes": 215817,
+      "license": "GPL-3.0-or-later WITH OpenSSL-Exception",
+      "origin": "wget"
+    },
+    {
       "name": "xz",
-      "version": "5.8.4-r0",
-      "file": "xz-5.8.4-r0.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/xz-5.8.4-r0.apk",
-      "sha256": "0f8ad8c11ec357b548befc90bb7b46305ceef36953aae9909a6a97f671add3da",
-      "bytes": 69776,
+      "version": "5.8.5-r0",
+      "file": "xz-5.8.5-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/xz-5.8.5-r0.apk",
+      "sha256": "8373f75e40baffa6634fe64f68b430c115d8c3e2f1fa54aec826ed43e0ab206d",
+      "bytes": 69815,
       "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
       "origin": "xz"
     },
     {
       "name": "xz-libs",
-      "version": "5.8.4-r0",
-      "file": "xz-libs-5.8.4-r0.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/xz-libs-5.8.4-r0.apk",
-      "sha256": "d110bed012e0902491ea8ca186a28fd1fdef026405434e10aee0c6f87bbcca4d",
-      "bytes": 117290,
+      "version": "5.8.5-r0",
+      "file": "xz-libs-5.8.5-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/xz-libs-5.8.5-r0.apk",
+      "sha256": "c0a16cf894fdf519b2267c34243452c3fed9120dd9d528eafda7ce249c1212b1",
+      "bytes": 118641,
       "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
       "origin": "xz"
     },
@@ -646,11 +710,11 @@
     },
     {
       "name": "zstd-libs",
-      "version": "1.5.6-r2",
-      "file": "zstd-libs-1.5.6-r2.apk",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/zstd-libs-1.5.6-r2.apk",
-      "sha256": "2a15740cf272bf3babb438b675f0f894da0b4fa07b42dd86d0d07aee69378251",
-      "bytes": 357295,
+      "version": "1.6.0-r1",
+      "file": "zstd-libs-1.6.0-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/zstd-libs-1.6.0-r1.apk",
+      "sha256": "139aa97b7eb459a70f97f59ad7072b1cddd2ca607e4950d4f9b4b9c2f581a226",
+      "bytes": 337198,
       "license": "BSD-3-Clause OR GPL-2.0-or-later",
       "origin": "zstd"
     }

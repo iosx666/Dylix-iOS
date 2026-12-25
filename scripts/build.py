@@ -11,6 +11,7 @@ import hashlib
 import gzip
 import json
 from build_sdk import select_sdk
+from fetch_ish_packages import TOOLS as EMBEDDED_TERMINAL_TOOLS
 from signing_profiles import load_profile, signing_plan
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -109,7 +110,7 @@ if args.simulator:
 for resource in resources:
     shutil.copytree(RESOURCES / resource, app / resource, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('.git', '*.bundle', '*.dylib', '*.a', '*.o'))
-# Alpine userspace and signed offline developer kit used by the embedded runtime.
+# Alpine 用户空间与签名离线套件必须随 IPA 内置，默认终端首次初始化不再需要联网。
 ish_rootfs = RESOURCES / 'iSH'
 if ish_rootfs.exists():
     for stem, helper in [('developer-tools','fetch_ish_packages.py'),('reverse-tools','fetch_reverse_tools.py')]:
@@ -120,8 +121,13 @@ if ish_rootfs.exists():
             manifest=json.loads(index.read_text())
             if manifest.get('architecture')!='aarch64' or hashlib.sha256(kit.read_bytes()).hexdigest()!=manifest.get('sha256'):
                 raise SystemExit('Offline '+stem+' manifest/hash mismatch')
+            if stem=='developer-tools':
+                packaged={row['name'] for row in manifest['packages']}
+                missing=set(EMBEDDED_TERMINAL_TOOLS)-packaged
+                if missing or set(manifest.get('tools',[]))!=set(EMBEDDED_TERMINAL_TOOLS):
+                    raise SystemExit('Embedded developer tools are incomplete: '+', '.join(sorted(missing)))
     shutil.copytree(ish_rootfs, app / 'iSH', dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns('developer-tools.tar', 'reverse-tools.tar', 'GuestTools'))
+                    ignore=shutil.ignore_patterns('GuestTools'))
 from prepare_download_resources import prepare as prepare_optional_resources
 (app / 'DownloadResources.json').write_text(json.dumps(prepare_optional_resources(), ensure_ascii=False, indent=2))
 flex_source = RESOURCES / 'FLEXPlugin'

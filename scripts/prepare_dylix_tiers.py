@@ -4,7 +4,7 @@
 Reads the Dylix resource pins and writes the manifest the guest-side
 helper `dylix-tool-tiers` reads:
 
-    DylixResources/iSH/developer-tools.json   (63 pinned APKs, 18 tools)
+    DylixResources/iSH/developer-tools.json   (69 pinned APKs, 22 tools)
     DylixResources/iSH/reverse-tools.json     (16 pinned APKs, radare2+r2ghidra)
     DylixResources/DownloadResources.json     (dylib.cn tar pins + sdk26 pin)
 
