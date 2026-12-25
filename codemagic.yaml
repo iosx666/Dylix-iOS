@@ -113,6 +113,8 @@ workflows:
           import hashlib
           import json
           import shutil
+          import ssl
+          import urllib.error
           import urllib.request
           from pathlib import Path
 
@@ -120,12 +122,23 @@ workflows:
           rows = json.loads((root / "DylixResources/DownloadResources.json").read_text(encoding="utf-8"))
           out = root / "build/sdk-bundle"
           out.mkdir(parents=True, exist_ok=True)
+
+          def download(url, path):
+              try:
+                  with urllib.request.urlopen(url, timeout=120) as response, path.open("wb") as stream:
+                      shutil.copyfileobj(response, stream)
+              except urllib.error.URLError:
+                  # 部分镜像（如 dylib.cn）证书链异常；下载结果随后按固定 SHA-256 校验，
+                  # 因此这里退回不校验证书也不会放过被篡改的包。
+                  context = ssl._create_unverified_context()
+                  with urllib.request.urlopen(url, timeout=120, context=context) as response, path.open("wb") as stream:
+                      shutil.copyfileobj(response, stream)
+
           for identifier, stem, version in (("sdk26", "SDK26", "26.0"), ("sdk27", "SDK27", "27.2"), ("sdk273", "SDK273", "27.3")):
               row = next(item for item in rows if item.get("id") == identifier)
               target = out / f"{stem}.zip"
               temporary = out / f"{stem}.zip.download"
-              with urllib.request.urlopen(row["url"], timeout=120) as response, temporary.open("wb") as stream:
-                  shutil.copyfileobj(response, stream)
+              download(row["url"], temporary)
               digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
               if temporary.stat().st_size != row["bytes"] or digest != row["sha256"]:
                   raise SystemExit(f"ERROR: {identifier} size or SHA-256 mismatch")
@@ -137,7 +150,7 @@ workflows:
               temporary.replace(target)
               import plistlib
               (out / f"{stem}Resource.plist").write_bytes(plistlib.dumps({"version": version, "sha256": digest}))
-              print(f"OK   bundled {target} ({row['bytes']} bytes, sha256={digest})")
+              print(f"OK   bundled {target} ({target.stat().st_size} bytes, sha256={digest})")
           PY
       - name: 编译 App（不签名）
         script: |
