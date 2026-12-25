@@ -175,6 +175,25 @@ workflows:
           zip -qry ../Dylix-unsigned.ipa Payload
           cd ..
           ls -lh Dylix-unsigned.ipa
+          python3 - <<'PY'
+          import os
+          import plistlib
+          import re
+          import zipfile
+          from pathlib import Path
+
+          root = Path(os.environ["CM_BUILD_DIR"])
+          pbx = (root / "Dylix.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+          expected = sorted(set(re.findall(r"CURRENT_PROJECT_VERSION = (\d+);", pbx)))
+          if len(expected) != 1:
+              raise SystemExit(f"ERROR: 源码构建号不唯一或缺失: {expected}")
+          with zipfile.ZipFile(root / "build/Dylix-unsigned.ipa") as archive:
+              info = plistlib.loads(archive.read("Payload/Dylix.app/Info.plist"))
+          actual = str(info.get("CFBundleVersion", ""))
+          if actual != expected[0]:
+              raise SystemExit(f"ERROR: 产物构建号 {actual!r} 与源码构建号 {expected[0]!r} 不一致")
+          print(f"OK: IPA 与源码构建号一致 ({actual})")
+          PY
     artifacts:
       - build/Dylix-unsigned.ipa
       - build/xcodebuild.log
