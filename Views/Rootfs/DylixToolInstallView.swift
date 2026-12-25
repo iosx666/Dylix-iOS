@@ -48,6 +48,9 @@ struct DylixToolInstallView: View {
             sdkDownloadRow(version: "27.2", identifier: "sdk27",
                            installed: DylixSDK27Installer.isInstalled,
                            error: viewModel.sdk27Error, size: "约 38 MB")
+            sdkDownloadRow(version: "27.3", identifier: "sdk273",
+                           installed: DylixSDK273Installer.isInstalled,
+                           error: viewModel.sdk273Error, size: "约 38 MB")
         }
     }
 
@@ -291,6 +294,7 @@ final class DylixToolInstallViewModel: ObservableObject {
     @Published var startingItem: String?
     @Published var sdk26Error: String?
     @Published var sdk27Error: String?
+    @Published var sdk273Error: String?
     var isBusy: Bool { startingItem != nil || batchStatus?.running == true }
     @Published var batchStatus: DylixToolBatch.JobStatus?
     @Published var resultMessage: String?
@@ -301,6 +305,7 @@ final class DylixToolInstallViewModel: ObservableObject {
     init() {
         DylixSDK26Installer.configure()
         DylixSDK27Installer.configure()
+        DylixSDK273Installer.configure()
     }
 
     private var pollTask: Task<Void, Never>?
@@ -308,8 +313,8 @@ final class DylixToolInstallViewModel: ObservableObject {
     var isBooted: Bool { ISHKernel.shared.isBooted }
 
     var installAllDetail: String {
-        let pending = DylixToolBatch.pending(inventory: inventory ?? [:], sdkInstalled: DylixSDK26Installer.isInstalled, sdk27Installed: DylixSDK27Installer.isInstalled)
-        return "将顺序处理 \(pending.count) 项：先尝试约 136 MiB 的离线开发工具套件；成功后会重新检查并跳过套件已提供的单项工具，只补缺失项。套件失败时保留原始错误并继续尝试单项 APK。另有逆向工具包与 iOS 26.0 / 27.2 SDK。"
+        let pending = DylixToolBatch.pending(inventory: inventory ?? [:], sdkInstalled: DylixSDK26Installer.isInstalled, sdk27Installed: DylixSDK27Installer.isInstalled, sdk273Installed: DylixSDK273Installer.isInstalled)
+        return "将顺序处理 \(pending.count) 项：先尝试约 136 MiB 的离线开发工具套件；成功后会重新检查并跳过套件已提供的单项工具，只补缺失项。套件失败时保留原始错误并继续尝试单项 APK。另有逆向工具包与 iOS 26.0 / 27.2 / 27.3 SDK。"
     }
 
     func refresh() {
@@ -343,6 +348,9 @@ final class DylixToolInstallViewModel: ObservableObject {
                         if status.items.contains("sdk27"), !DylixSDK27Installer.isInstalled, !status.cancelled {
                             self.sdk27Error = status.error
                         }
+                        if status.items.contains("sdk273"), !DylixSDK273Installer.isInstalled, !status.cancelled {
+                            self.sdk273Error = status.error
+                        }
                         self.lastSuccess = status.failed == 0
                         if status.failed > 0 {
                             let details = status.errors.isEmpty ? (status.error ?? "未返回错误详情") : status.errors.joined(separator: "\n\n")
@@ -362,7 +370,7 @@ final class DylixToolInstallViewModel: ObservableObject {
     func installAll() {
         // G-5: sdk26 is included when not installed; the batch runs it
         // through DylixSDK26Installer (pinned download + SHA-256 + extract).
-        let pending = DylixToolBatch.pending(inventory: inventory ?? [:], sdkInstalled: DylixSDK26Installer.isInstalled, sdk27Installed: DylixSDK27Installer.isInstalled)
+        let pending = DylixToolBatch.pending(inventory: inventory ?? [:], sdkInstalled: DylixSDK26Installer.isInstalled, sdk27Installed: DylixSDK27Installer.isInstalled, sdk273Installed: DylixSDK273Installer.isInstalled)
         guard !pending.isEmpty else {
             resultMessage = "全部已安装，没有需要安装的工具或 SDK。"
             lastSuccess = true
@@ -379,6 +387,7 @@ final class DylixToolInstallViewModel: ObservableObject {
         guard !isBusy else { return }
         if identifiers.contains("sdk26") { sdk26Error = nil }
         if identifiers.contains("sdk27") { sdk27Error = nil }
+        if identifiers.contains("sdk273") { sdk273Error = nil }
         resultMessage = nil
         startingItem = identifiers.first
         Task {

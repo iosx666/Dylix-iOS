@@ -19,3 +19,7 @@ BOOL TMCSDKIsInstalled(NSBundle *bundle, NSString *cacheRoot, NSString *version)
 
 // Available for selection: installed, bundled, or a locally verified pinned archive.
 BOOL TMCSDKIsAvailable(NSBundle *bundle, NSString *cacheRoot, NSString *version);
+
+// 当前真正可编译的 SDK 版本（注册表顺序）：随包内嵌、已解压或已校验下载包才算。
+// 供远程状态接口与界面列 SDK 用，避免各处写死版本清单。
+NSArray<NSString *> *TMCSDKAvailableVersions(NSBundle *bundle, NSString *cacheRoot);

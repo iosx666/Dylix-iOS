@@ -247,7 +247,9 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
         NSString *sdkVersion=sdkSettings[@"sdkVersion"],*minimum=sdkSettings[@"deploymentTarget"];
         NSString *sdk=sdkSettings?TMCPrepareSelectedSDK(NSBundle.mainBundle,NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject,sdkVersion,&sdkError):nil;
         NSString *cppSDK=sdk;
-        if(sdk&&![sdkVersion isEqual:@"16.4"]){for(NSString *source in projectSources)if([@[@"mm",@"cpp"] containsObject:source.pathExtension.lowercaseString]){cppSDK=TMCPrepareSelectedSDK(NSBundle.mainBundle,NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject,@"16.4",&sdkError);if(!cppSDK)sdk=nil;else TMCLog(log,"C++ standard library headers: SDK 16.4 compatibility set for Clang 14 (platform headers/linker stubs remain SDK %s)\n",sdkVersion.UTF8String);break;}}
+        if(sdk&&![sdkVersion isEqual:@"16.4"]){BOOL needsCpp=NO;for(NSString *source in projectSources)if([@[@"mm",@"cpp"] containsObject:source.pathExtension.lowercaseString]){needsCpp=YES;break;}
+            // 优先用所选 SDK 自带的 libc++ 头；只有该 SDK 缺少 usr/include/c++/v1 时才回落到 16.4 兼容头。
+            if(needsCpp&&![NSFileManager.defaultManager fileExistsAtPath:[sdk stringByAppendingPathComponent:@"usr/include/c++/v1/vector"]]){cppSDK=TMCPrepareSelectedSDK(NSBundle.mainBundle,NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject,@"16.4",&sdkError);if(!cppSDK)sdk=nil;else TMCLog(log,"C++ headers: SDK %s has no usr/include/c++/v1, using the 16.4 compatibility headers (platform headers and linker stubs stay on SDK %s)\n",sdkVersion.UTF8String,sdkVersion.UTF8String);}}
         if(!sdk){
             TMCLog(log,"BUILD FAILED — SDK: %s\n",sdkError.localizedDescription.UTF8String);
             NSDictionary *failure=@{@"success":@NO,@"execution":@"embedded iOS frameworks",@"error":sdkError.localizedDescription?:@"SDK preparation failed",@"commands":@[],@"startedAt":@(startedAt),@"finishedAt":@(NSDate.date.timeIntervalSince1970)};
@@ -256,7 +258,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
             fclose(input);fclose(log);
             dispatch_async(dispatch_get_main_queue(), ^{self.hasBuilt=NO;TMCBuildRunning=NO;TFScreenAwakeSet(@"build",NO);if (self.statusTextHandler) self.statusTextHandler(sdkError.localizedDescription);if(self.buildCompletion)self.buildCompletion(NO);});return;
         }
-        TMCLog(log,"SDK=%s; deployment target=%s; embedded Clang/LLD 14\n",sdkVersion.UTF8String,minimum.UTF8String);
+        TMCLog(log,"SDK=%s; deployment target=%s; embedded Clang/LLD 18\n",sdkVersion.UTF8String,minimum.UTF8String);
         NSString *headers = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"ClangInclude"];
         NSString *include = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Include"];
         NSString *vendorFrameworks = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"VendorFrameworks"];

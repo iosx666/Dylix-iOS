@@ -70,6 +70,18 @@ actor DylixToolBatch {
     /// closure receives a completion it must call exactly once.
     nonisolated(unsafe) var installSDK26: ((@escaping (Result<Void, Error>) -> Void) -> Void)?
     nonisolated(unsafe) var installSDK27: ((@escaping (Result<Void, Error>) -> Void) -> Void)?
+    nonisolated(unsafe) var installSDK273: ((@escaping (Result<Void, Error>) -> Void) -> Void)?
+
+    /// 由 SDK 安装器接管（自行下载/校验/解压）的队列项。
+    static let sdkIdentifiers: Set<String> = ["sdk26", "sdk27", "sdk273"]
+    static func sdkTitle(_ identifier: String) -> String? {
+        switch identifier {
+        case "sdk26": return "iOS 26.0 SDK"
+        case "sdk27": return "iOS 27.2 SDK"
+        case "sdk273": return "iOS 27.3 SDK"
+        default: return nil
+        }
+    }
 
     private init() {}
 
@@ -88,7 +100,8 @@ actor DylixToolBatch {
     /// installs cause supplied packages to be skipped; if the kit fails,
     /// individual APK installs remain as a fallback.
     static func pending(inventory: [String: DylixToolTiers.InventoryRow],
-                        sdkInstalled: Bool, sdk27Installed: Bool) -> [String] {
+                        sdkInstalled: Bool, sdk27Installed: Bool,
+                        sdk273Installed: Bool = true) -> [String] {
         var ids: [String] = []
         if inventory[DylixToolTiers.developerTools.id]?.installed != true {
             ids.append(DylixToolTiers.developerTools.id)
@@ -101,6 +114,7 @@ actor DylixToolBatch {
         }
         if !sdkInstalled { ids.append("sdk26") }
         if !sdk27Installed { ids.append("sdk27") }
+        if !sdk273Installed { ids.append("sdk273") }
         return ids
     }
 
@@ -115,7 +129,7 @@ actor DylixToolBatch {
         for key in identifiers {
             guard DylixToolTiers.package(for: key) != nil
                     || DylixToolTiers.archiveTier(for: key) != nil
-                    || key == "sdk26" || key == "sdk27"
+                    || Self.sdkIdentifiers.contains(key)
             else { return false }
         }
         // Deduplicate, order-preserved (NSOrderedSet in the original).
@@ -147,7 +161,7 @@ actor DylixToolBatch {
             job.current = key
             jobs[sessionId] = job
 
-            if key == "sdk26" || key == "sdk27" {
+            if Self.sdkIdentifiers.contains(key) {
                 if job.started {
                     // SDK installers own their threading; poll until the
                     // completion callback advances the queue.
@@ -233,7 +247,7 @@ actor DylixToolBatch {
         if let error {
             job.failed += 1
             let identifier = job.items.indices.contains(job.index) ? job.items[job.index] : "工具"
-            let sdkTitle = identifier == "sdk26" ? "iOS 26.0 SDK" : identifier == "sdk27" ? "iOS 27.2 SDK" : identifier
+            let sdkTitle = Self.sdkTitle(identifier) ?? identifier
             let title = DylixToolTiers.package(for: identifier)?.title
                 ?? DylixToolTiers.archiveTier(for: identifier)?.title
                 ?? sdkTitle
@@ -258,12 +272,20 @@ actor DylixToolBatch {
                 }
             }
         }
-        if let installer = identifier == "sdk26" ? installSDK26 : installSDK27 {
-            installer(completion)
-        } else if identifier == "sdk26" {
-            DylixSDK26Installer.install(completion: completion)
+        let injected: ((@escaping (Result<Void, Error>) -> Void) -> Void)?
+        switch identifier {
+        case "sdk26": injected = installSDK26
+        case "sdk27": injected = installSDK27
+        default: injected = installSDK273
+        }
+        if let injected {
+            injected(completion)
         } else {
-            DylixSDK27Installer.install(completion: completion)
+            switch identifier {
+            case "sdk26": DylixSDK26Installer.install(completion: completion)
+            case "sdk27": DylixSDK27Installer.install(completion: completion)
+            default: DylixSDK273Installer.install(completion: completion)
+            }
         }
     }
 

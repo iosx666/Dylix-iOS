@@ -198,3 +198,39 @@ enum DylixSDK27Installer {
         }
     }
 }
+
+/// 27.3 与 27.2 同一条实现（资源 id 与版本号不同）。
+enum DylixSDK273Installer {
+    static let didInstallNotification = Notification.Name("DylixSDK273DidInstall")
+
+    static var isInstalled: Bool {
+        let cacheRoot = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first ?? NSTemporaryDirectory()
+        return TMCSDKIsInstalled(Bundle.main, cacheRoot, "27.3")
+    }
+
+    static func configure() {
+        DylixToolBatch.shared.installSDK273 = { completion in
+            install(completion: completion)
+        }
+    }
+
+    static func install(completion: @escaping (Result<Void, Error>) -> Void) {
+        Task.detached(priority: .userInitiated) {
+            do {
+                _ = try await DylixPinnedResourceStore.shared.fetch("sdk273") { _ in }
+                let cacheRoot = NSSearchPathForDirectoriesInDomains(.cachesDirectory, .userDomainMask, true).first ?? NSTemporaryDirectory()
+                var failure: NSError?
+                let path = TMCPrepareSelectedSDK(Bundle.main, cacheRoot, "27.3", &failure)
+                guard path != nil else {
+                    throw failure ?? NSError(domain: "Dylix.SDK273", code: 1, userInfo: [NSLocalizedDescriptionKey: "iOS 27.3 SDK 安装失败，请重试。"])
+                }
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: didInstallNotification, object: nil)
+                }
+                completion(.success(()))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+    }
+}

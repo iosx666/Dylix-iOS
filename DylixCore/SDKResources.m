@@ -112,3 +112,15 @@ BOOL TMCSDKIsAvailable(NSBundle *bundle,NSString *cacheRoot,NSString *version){
  // 已校验的下载包即可选择：构建时由 TMCPrepareSelectedSDK 解压到 <stem>Installed。
  return [DXResourceStore verifiedPath:resource error:nil]!=nil;
 }
+NSArray<NSString *> *TMCSDKAvailableVersions(NSBundle *bundle,NSString *cacheRoot){
+ // 只做 stat，不做 SHA-256：该接口由远程状态与界面在主线程调用。
+ NSMutableArray *out=[NSMutableArray new];NSFileManager *fm=NSFileManager.defaultManager;
+ for(NSString *version in TMCSupportedSDKVersions()){
+  if(TMCSDKIsInstalled(bundle,cacheRoot,version)){[out addObject:version];continue;}
+  NSDictionary *meta=SDKRegistry()[version];NSString *resource=meta[@"resource"];if(![resource isKindOfClass:NSString.class])continue;
+  NSDictionary *entry=[DXResourceStore entry:resource];NSString *path=entry?[[DXResourceStore directory] stringByAppendingPathComponent:entry[@"file"]]:nil;
+  NSDictionary *attributes=path?[fm attributesOfItemAtPath:path error:nil]:nil;
+  if([attributes[NSFileType] isEqual:NSFileTypeRegular]&&[attributes[NSFileSize] unsignedLongLongValue]==[entry[@"bytes"] unsignedLongLongValue])[out addObject:version];
+ }
+ return out.copy;
+}

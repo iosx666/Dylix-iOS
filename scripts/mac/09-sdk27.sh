@@ -67,6 +67,8 @@ try:
     for required in ("SDKSettings.plist", "usr/include/stdio.h"):
         if required not in names:
             fail(f"生成的归档缺少 {required}")
+    # Xcode 27.x 的 .tbd 只声明 arm64e，补上 arm64-ios 才能用 -arch arm64 链接
+    subprocess.run([sys.executable, str(root / "scripts" / "sdk_tbd_arch.py"), str(temporary)], check=True)
     os.replace(temporary, archive_path)
 finally:
     if temporary.exists():

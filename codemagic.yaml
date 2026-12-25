@@ -129,6 +129,11 @@ workflows:
               digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
               if temporary.stat().st_size != row["bytes"] or digest != row["sha256"]:
                   raise SystemExit(f"ERROR: {identifier} size or SHA-256 mismatch")
+              # Xcode 27.x 的 .tbd 只声明 arm64e：补 arm64-ios 后才能用 -arch arm64 链接，
+              # 补丁后的哈希写入随包 Resource.plist（App 内解压时按它校验）。
+              import subprocess, sys
+              subprocess.run([sys.executable, str(root / "scripts/sdk_tbd_arch.py"), str(temporary)], check=True)
+              digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
               temporary.replace(target)
               import plistlib
               (out / f"{stem}Resource.plist").write_bytes(plistlib.dumps({"version": version, "sha256": digest}))
