@@ -28,7 +28,7 @@ NSString *TMCSDKResourceInstallDirectory(NSString *resource){
  return nil;
 }
 NSDictionary *TMCSDKBuildSettings(NSDictionary *config,NSUserDefaults *defaults,NSError **error){
- id sdk=config[@"sdkVersion"]?:[defaults objectForKey:@"StudioSDKVersion"]?:@"16.4";
+ id sdk=config[@"sdkVersion"]?:[defaults objectForKey:@"StudioSDKVersion"]?:@"27.3";
  id minimum=config[@"deploymentTarget"]?:[defaults objectForKey:@"StudioDeploymentTarget"]?:@"15.0";
  if(![sdk isKindOfClass:NSString.class]||!TMCSDKVersionIsSupported(sdk)){if(error)*error=SDKError([NSString stringWithFormat:@"SDK 请选择 iOS %@",[TMCSupportedSDKVersions() componentsJoinedByString:@" / "]]);return nil;}
  NSRegularExpression *versionPattern=[NSRegularExpression regularExpressionWithPattern:@"^[0-9]{1,2}\\.[0-9]{1,2}(?:\\.[0-9]{1,2})?$" options:0 error:nil];
@@ -36,7 +36,7 @@ NSDictionary *TMCSDKBuildSettings(NSDictionary *config,NSUserDefaults *defaults,
  if([minimum compare:@"15.0" options:NSNumericSearch]==NSOrderedAscending||[minimum compare:sdk options:NSNumericSearch]==NSOrderedDescending){if(error)*error=SDKError([NSString stringWithFormat:@"最低系统版本应在 15.0 到 %@ 之间；这是当前内嵌工具链支持范围。",sdk]);return nil;}
  return @{@"sdkVersion":sdk,@"deploymentTarget":minimum};
 }
-NSString *TMCPrepareSDK(NSBundle *bundle,NSString *cacheRoot,NSError **error){return TMCPrepareSelectedSDK(bundle,cacheRoot,@"16.4",error);}
+NSString *TMCPrepareSDK(NSBundle *bundle,NSString *cacheRoot,NSError **error){return TMCPrepareSelectedSDK(bundle,cacheRoot,@"27.3",error);}
 NSString *TMCPrepareSelectedSDK(NSBundle *bundle, NSString *cacheRoot, NSString *version,NSError **error) {
     NSDictionary *meta=SDKRegistry()[version];
     if(![meta isKindOfClass:NSDictionary.class]){if(error)*error=SDKError(@"内置 SDK 版本不受支持");return nil;}

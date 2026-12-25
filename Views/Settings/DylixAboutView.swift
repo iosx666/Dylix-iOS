@@ -52,7 +52,7 @@ struct DylixAboutView: View {
             Section("Dylix") {
                 LabeledContent("版本", value: versionString + " · 开源版")
                 LabeledContent("作者", value: "Xuegao")
-                LabeledContent("本机工具链", value: "Clang / LLD 14 · Perl 5.34.0 · SDK " + sdkVersions(joinedBy: " / "))
+                LabeledContent("本机工具链", value: "Clang / LLD 18 · Perl 5.34.0 · SDK " + sdkVersions(joinedBy: " / "))
             }
             Section("功能与使用") {
                 NavigationLink("软件功能说明") {

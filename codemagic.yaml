@@ -120,7 +120,7 @@ workflows:
           rows = json.loads((root / "DylixResources/DownloadResources.json").read_text(encoding="utf-8"))
           out = root / "build/sdk-bundle"
           out.mkdir(parents=True, exist_ok=True)
-          for identifier, stem in (("sdk26", "SDK26"), ("sdk27", "SDK27"), ("sdk273", "SDK273")):
+          for identifier, stem, version in (("sdk26", "SDK26", "26.0"), ("sdk27", "SDK27", "27.2"), ("sdk273", "SDK273", "27.3")):
               row = next(item for item in rows if item.get("id") == identifier)
               target = out / f"{stem}.zip"
               temporary = out / f"{stem}.zip.download"
@@ -130,6 +130,8 @@ workflows:
               if temporary.stat().st_size != row["bytes"] or digest != row["sha256"]:
                   raise SystemExit(f"ERROR: {identifier} size or SHA-256 mismatch")
               temporary.replace(target)
+              import plistlib
+              (out / f"{stem}Resource.plist").write_bytes(plistlib.dumps({"version": version, "sha256": digest}))
               print(f"OK   bundled {target} ({row['bytes']} bytes, sha256={digest})")
           PY
       - name: 编译 App（不签名）

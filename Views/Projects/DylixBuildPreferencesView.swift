@@ -32,7 +32,7 @@ import SwiftUI
 struct DylixBuildPreferencesView: View {
     let project: DylixProject?
 
-    @State private var sdkVersion = "16.4"
+    @State private var sdkVersion = "27.3"
     @State private var deploymentTarget = "15.0"
     @State private var cxxStandard = "gnu++17"
     @State private var exportDylib = true
@@ -67,7 +67,7 @@ struct DylixBuildPreferencesView: View {
     private var effective: [String: Any] {
         let defaults = UserDefaults.standard
         var base: [String: Any] = [
-            "sdkVersion": defaults.string(forKey: "StudioSDKVersion") ?? "16.4",
+            "sdkVersion": defaults.string(forKey: "StudioSDKVersion") ?? "27.3",
             "deploymentTarget": defaults.string(forKey: "StudioDeploymentTarget") ?? "15.0",
             "cxxStandard": defaults.string(forKey: "StudioCxxStandard") ?? "gnu++17",
             "package": defaults.object(forKey: "StudioPackage") as? Bool ?? true,
@@ -383,7 +383,7 @@ struct DylixBuildPreferencesView: View {
         sdk26Installed = isSDKInstalled("26.0")
         sdk27Installed = isSDKInstalled("27.2")
         let eff = effective
-        sdkVersion = eff["sdkVersion"] as? String ?? "16.4"
+        sdkVersion = eff["sdkVersion"] as? String ?? "27.3"
         deploymentTarget = eff["deploymentTarget"] as? String ?? "15.0"
         cxxStandard = eff["cxxStandard"] as? String ?? "gnu++17"
         exportDeb = eff["package"] as? Bool ?? true

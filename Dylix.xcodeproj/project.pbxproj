@@ -21,6 +21,8 @@
 		E5D1B0042F9000000000B004 /* SDK27Resource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C0042F9000000000C004 /* SDK27Resource.plist */; };
 		E5D1B1052F9000000000B105 /* SDK26.zip in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1052F9000000000C105 /* SDK26.zip */; };
 		E5D1B1062F9000000000B106 /* SDK27.zip in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1062F9000000000C106 /* SDK27.zip */; };
+		E5D1B1072F9000000000B107 /* SDK273.zip in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1072F9000000000C107 /* SDK273.zip */; };
+		E5D1B1082F9000000000B108 /* SDK273Resource.plist in Resources */ = {isa = PBXBuildFile; fileRef = E5D1C1082F9000000000C108 /* SDK273Resource.plist */; };
 		F4A340000000000000000002 /* DownloadResources.json in Resources */ = {isa = PBXBuildFile; fileRef = F4A340000000000000000001 /* DownloadResources.json */; };
 		21FED4B7BB6F6D9476C9992E /* VoiceProvider+System.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88993FC8E3F0199C6638F664 /* VoiceProvider+System.swift */; };
 		241D530017827D7F0EB604DE /* VoiceProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2941B643B8A2F048A2B154E /* VoiceProviderFactory.swift */; };
@@ -2002,6 +2004,8 @@
 		E5D1C0042F9000000000C004 /* SDK27Resource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDK27Resource.plist; path = build/sdk-bundle/SDK27Resource.plist; sourceTree = SOURCE_ROOT; };
 		E5D1C1052F9000000000C105 /* SDK26.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; name = SDK26.zip; path = build/sdk-bundle/SDK26.zip; sourceTree = SOURCE_ROOT; };
 		E5D1C1062F9000000000C106 /* SDK27.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; name = SDK27.zip; path = build/sdk-bundle/SDK27.zip; sourceTree = SOURCE_ROOT; };
+		E5D1C1072F9000000000C107 /* SDK273.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; name = SDK273.zip; path = build/sdk-bundle/SDK273.zip; sourceTree = SOURCE_ROOT; };
+		E5D1C1082F9000000000C108 /* SDK273Resource.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = SDK273Resource.plist; path = build/sdk-bundle/SDK273Resource.plist; sourceTree = SOURCE_ROOT; };
 		F4A340000000000000000001 /* DownloadResources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = DownloadResources.json; path = DylixResources/DownloadResources.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -2310,6 +2314,8 @@
 				E5D1C0042F9000000000C004 /* SDK27Resource.plist */,
 				E5D1C1052F9000000000C105 /* SDK26.zip */,
 				E5D1C1062F9000000000C106 /* SDK27.zip */,
+				E5D1C1072F9000000000C107 /* SDK273.zip */,
+				E5D1C1082F9000000000C108 /* SDK273Resource.plist */,
 				F4A340000000000000000001 /* DownloadResources.json */,
 				F4A340000000000000000017 /* extraCommandsDictionary.plist */,
 				F4A340000000000000000016 /* commandDictionary.plist */,
@@ -4144,6 +4150,8 @@
 				E5D1B0042F9000000000B004 /* SDK27Resource.plist in Resources */,
 				E5D1B1052F9000000000B105 /* SDK26.zip in Resources */,
 				E5D1B1062F9000000000B106 /* SDK27.zip in Resources */,
+				E5D1B1072F9000000000B107 /* SDK273.zip in Resources */,
+				E5D1B1082F9000000000B108 /* SDK273Resource.plist in Resources */,
 				F4A340000000000000000002 /* DownloadResources.json in Resources */,
 				F4A340000000000000000027 /* extraCommandsDictionary.plist in Resources */,
 				F4A340000000000000000026 /* commandDictionary.plist in Resources */,
@@ -5153,7 +5161,7 @@
 					"$(BUILT_PRODUCTS_DIR)/Dylix.app/Frameworks",
 					"$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)/Dylix.app/Dylix.debug.dylib",
@@ -5231,7 +5239,7 @@
 					"$(BUILT_PRODUCTS_DIR)/Dylix.app/Frameworks",
 					"$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)/Dylix.app/Dylix.debug.dylib",
@@ -5463,7 +5471,7 @@
 				"CLASSDUMP_LIB[sdk=iphonesimulator*]" = "$(SRCROOT)/build/classdump-simulator/libtweakforge_classdump.a";
 				GIT2_LIB = "$(SRCROOT)/build/git-device/libgit2.a";
 				"GIT2_LIB[sdk=iphonesimulator*]" = "$(SRCROOT)/build/git-simulator/libgit2.a";
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = (
 					"-lish_emu",
 					"-lish",
@@ -5571,7 +5579,7 @@
 				"CLASSDUMP_LIB[sdk=iphonesimulator*]" = "$(SRCROOT)/build/classdump-simulator/libtweakforge_classdump.a";
 				GIT2_LIB = "$(SRCROOT)/build/git-device/libgit2.a";
 				"GIT2_LIB[sdk=iphonesimulator*]" = "$(SRCROOT)/build/git-simulator/libgit2.a";
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = (
 					"-lish_emu",
 					"-lish",
@@ -5616,7 +5624,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = "-larchive";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -5648,7 +5656,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = "-larchive";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -5677,7 +5685,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.FileProvider;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -5705,7 +5713,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.FileProvider;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -5731,7 +5739,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylix.DylixTestHost;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -5757,7 +5765,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylix.DylixTestHost;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -5783,7 +5791,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.TFTaskActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -5809,7 +5817,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.TFTaskActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -5835,7 +5843,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -5861,7 +5869,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.alidz.compiler.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
