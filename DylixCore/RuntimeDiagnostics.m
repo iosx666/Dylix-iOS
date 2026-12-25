@@ -56,7 +56,11 @@ static NSString *SectionDifference(NSDictionary *a,NSDictionary *b){
 }
 NSDictionary *TFReleaseSymbolIndex(NSData *debug,NSData *release,NSError **error){
  NSDictionary *a=RuntimeSections(debug),*b=RuntimeSections(release);NSDictionary *full=TFBinaryIndex(debug),*small=TFBinaryIndex(release);
- if(!a||![a isEqual:b]||![full[@"uuid"] length]||![small[@"uuid"] length]){if(error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:1 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"发布裁剪后的代码、运行数据或异常展开段与完整副本不一致%@，已停止导出和打包。",SectionDifference(a,b)]}];return nil;}
+ NSString *why=nil;
+ if(!a||!b)why=@"无法解析裁剪前后 Mach-O";
+ else if(![a isEqual:b])why=SectionDifference(a,b);
+ else if(![full[@"uuid"] length]||![small[@"uuid"] length])why=@"缺少 LC_UUID";
+ if(why){if(error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:1 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"发布裁剪后的代码、运行数据或异常展开段与完整副本不一致（%@），已停止导出和打包。",why]}];return nil;}
  NSMutableDictionary *index=[small mutableCopy];index[@"symbols"]=full[@"symbols"]?:@[];index[@"debugUUID"]=full[@"uuid"];index[@"debugSHA256"]=full[@"sha256"];index[@"runtimeSectionsVerified"]=@YES;return index;
 }
 NSDictionary *TFBinaryIndex(NSData *d){

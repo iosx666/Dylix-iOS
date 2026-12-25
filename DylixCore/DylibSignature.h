@@ -11,7 +11,7 @@ static BOOL TMCValidateDylibSignature(NSData *data, NSError **error) {
     NSString *(^problem)(void) = ^NSString *{
         if (data.length < sizeof(struct mach_header_64)) return @"动态库 Mach-O 头不完整";
         struct mach_header_64 h; memcpy(&h, data.bytes, sizeof(h));
-        if (h.magic != MH_MAGIC_64 || h.cputype != CPU_TYPE_ARM64 || h.filetype != MH_DYLIB || h.sizeofcmds > data.length-sizeof(h) || h.ncmds > h.sizeofcmds/8) return @"动态库 Mach-O 头无效";
+        if (h.magic != MH_MAGIC_64 || h.cputype != CPU_TYPE_ARM64 || h.filetype != MH_DYLIB || h.sizeofcmds > data.length-sizeof(h) || h.ncmds > h.sizeofcmds/8) return [NSString stringWithFormat:@"动态库 Mach-O 头无效(len=%lu magic=%08x cpu=%08x type=%u ncmds=%u sizeofcmds=%u)", (unsigned long)data.length, h.magic, h.cputype, h.filetype, h.ncmds, h.sizeofcmds];
         const uint8_t *bytes = data.bytes;
         NSUInteger offset=sizeof(h), end=offset+h.sizeofcmds, signatures=0;
         struct linkedit_data_command sig={0};
