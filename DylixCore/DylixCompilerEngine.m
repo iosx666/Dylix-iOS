@@ -110,7 +110,7 @@ static int runToolOutput(NSArray<NSString *> *arguments, FILE *input, FILE *log,
     // LLVM 18 的 macho::link 把全局状态的清理交给 lldMain() 里的 CommonLinkerContext::destroy()。
     // 本进程直接调用 link，不走 lldMain，若不在这里清理，config/symtab/inputFiles 等全局残留会让
     // 第二次链接输出全零的空产物（表现为 Mach-O 头无效、裁剪前后无法解析）。
-    void (*resetLinkerContext)(void) = [name isEqualToString:@"lld"] ? dlsym(handle, "_ZN3lld20CommonLinkerContext7destroyEv") : NULL;
+    void (*resetLinkerContext)(void) = [name isEqualToString:@"lld"] ? dlsym(handle, "_ZN3lld19CommonLinkerContext7destroyEv") : NULL;
     if ([name isEqualToString:@"lld"] && !resetLinkerContext) fprintf(errors, "警告：未找到 lld 上下文清理入口，重复链接可能产生空产物\n");
     if (!call.entry) { fprintf(errors, "Missing compiler entry: %s\n", dlerror()); return 127; }
     call.argv = calloc(arguments.count + 1, sizeof(char *));
