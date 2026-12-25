@@ -54,6 +54,10 @@ def patch_archive(path):
                     patched += 1
                     data = text.encode("utf-8", "surrogateescape")
             target.writestr(info, data)
+    if not patched:
+        # 没有需要补的 .tbd 时不改写，保持原包字节与哈希不变。
+        Path(temporary).unlink()
+        return 0
     shutil.move(temporary, path)
     return patched
 
