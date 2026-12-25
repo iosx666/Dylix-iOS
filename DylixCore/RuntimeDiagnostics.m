@@ -57,7 +57,7 @@ static NSString *SectionDifference(NSDictionary *a,NSDictionary *b){
 NSDictionary *TFReleaseSymbolIndex(NSData *debug,NSData *release,NSError **error){
  NSDictionary *a=RuntimeSections(debug),*b=RuntimeSections(release);NSDictionary *full=TFBinaryIndex(debug),*small=TFBinaryIndex(release);
  NSString *why=nil;
- if(!a||!b)why=@"无法解析裁剪前后 Mach-O";
+ if(!a||!b)why=[NSString stringWithFormat:@"无法解析裁剪前后 Mach-O（完整副本 %@ / %lu 字节，裁剪副本 %@ / %lu 字节）",a?@"可解析":@"解析失败",(unsigned long)debug.length,b?@"可解析":@"解析失败",(unsigned long)release.length];
  else if(![a isEqual:b])why=SectionDifference(a,b);
  else if(![full[@"uuid"] length]||![small[@"uuid"] length])why=@"缺少 LC_UUID";
  if(why){if(error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:1 userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"发布裁剪后的代码、运行数据或异常展开段与完整副本不一致（%@），已停止导出和打包。",why]}];return nil;}

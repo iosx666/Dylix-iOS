@@ -11,8 +11,15 @@ static BOOL TMCProcessReleaseSymbols(NSArray *link,NSString *relative,NSString *
  int status=runTool(releaseLink,input,log);
  NSData *small=status?nil:[NSData dataWithContentsOfFile:temporary options:0 error:error];
  NSMutableDictionary *index=small?[TFReleaseSymbolIndex(full,small,error) mutableCopy]:nil;
+ if(!index){
+  // 诊断：裁剪产物不能静默丢弃，否则无法判断第二次进程内链接到底写出了什么。
+  NSString *keepRelease=[build stringByAppendingPathComponent:[@"invalid-release-" stringByAppendingString:relative.lastPathComponent]];
+  [NSFileManager.defaultManager removeItemAtPath:keepRelease error:nil];
+  [NSFileManager.defaultManager moveItemAtPath:temporary toPath:keepRelease error:nil];
+  TMCLog(log,"发布符号裁剪失败：链接状态=%d，完整=%lu 字节，裁剪=%lu 字节；已保留 %s\n",status,(unsigned long)full.length,(unsigned long)small.length,keepRelease.lastPathComponent.UTF8String);
+  [NSFileManager.defaultManager removeItemAtPath:temporary error:nil];
+  if(error&&!*error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:status?:1 userInfo:@{NSLocalizedDescriptionKey:@"发布符号裁剪失败，完整调试副本已保留；本次停止导出和打包。"}];return NO;}
  [NSFileManager.defaultManager removeItemAtPath:temporary error:nil];
- if(!index){if(error&&!*error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:status?:1 userInfo:@{NSLocalizedDescriptionKey:@"发布符号裁剪失败，完整调试副本已保留；本次停止导出和打包。"}];return NO;}
  if(small.length>full.length){if(error)*error=[NSError errorWithDomain:@"Dylix.Symbols" code:1 userInfo:@{NSLocalizedDescriptionKey:@"裁剪副本异常增大，已停止打包并保留完整副本。"}];return NO;}
  if(![small writeToFile:path options:NSDataWritingAtomic error:error])return NO;
  index[@"debugFile"]=debugRelative;indexes[relative]=index;
