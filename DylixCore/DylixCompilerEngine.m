@@ -353,6 +353,7 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
         NSMutableArray *results = [NSMutableArray array];
         BOOL compileFailed = NO;
         for (NSArray<NSString *> *arguments in commands) {
+            @autoreleasepool {
             if(self.cancelRequested){compileFailed=YES;TMCLog(log,"BUILD CANCELLED at command boundary\n");break;}
             if ([arguments.firstObject isEqualToString:@"ld64.lld"] && compileFailed) break;
             NSUInteger progress = results.count;
@@ -367,11 +368,19 @@ NSArray<NSString *> *DylixCompilerSourcePaths(NSString *root) {
             TMCLog(log, "\nexit=%d\n", status); fflush(log);
             NSUInteger step = results.count;
             [results addObject:@{@"command": command, @"exit": @(status), @"reusedCheckpoint":@(reused), @"stage":step < compileSources.count ? @"compile" : @"link", @"source":step < compileSources.count ? compileSources[step] : @"all objects"}];
-            [[NSJSONSerialization dataWithJSONObject:@{@"schema":@1,@"inputFingerprint":inputFingerprint?:@"unavailable",@"completedCommands":results,@"cancelRequested":@(self.cancelRequested)} options:NSJSONWritingPrettyPrinted error:nil] writeToFile:[build stringByAppendingPathComponent:@"checkpoint.json"] atomically:YES];
+            // Serializing the complete results after every source is O(n²)
+            // and leaves each growing NSData alive until the build block ends.
+            // Object files are already checkpointed independently every step;
+            // persist this progress JSON only at a small boundary and at the end.
+            BOOL checkpointBoundary = results.count == commands.count || results.count % 8 == 0 || status != 0 || self.cancelRequested;
+            if (checkpointBoundary) {
+                [[NSJSONSerialization dataWithJSONObject:@{@"schema":@1,@"inputFingerprint":inputFingerprint?:@"unavailable",@"completedCommands":results,@"cancelRequested":@(self.cancelRequested)} options:NSJSONWritingPrettyPrinted error:nil] writeToFile:[build stringByAppendingPathComponent:@"checkpoint.json"] atomically:YES];
+            }
             if (status != 0) {
                 compileFailed = YES;
                 if (![config[@"collectErrors"] isEqual:@YES]) break;
             }
+            } // @autoreleasepool: release per-command JSON/log temporaries now.
         }
         // LLVM 14 LLD accepts -arch arm64e but emits ARM64_ALL. Reject it before packaging.
         if(!compileFailed&&[cpu isEqual:@"arm64e"]){NSData *linked=[NSData dataWithContentsOfFile:[build stringByAppendingPathComponent:dylibName]];struct mach_header_64 mh={0};if(linked.length>=sizeof(mh))[linked getBytes:&mh length:sizeof(mh)];if((mh.cpusubtype&0xffffff)!=2){compileFailed=YES;TMCLog(log,"error: 当前内嵌 LLVM 14 链接器将 arm64e 输出为 arm64，已停止打包。请在项目设置选择 arm64；iphoneos-arm64e 隐根包可使用 arm64 动态库。真正 arm64e ABI 需要更新链接器。\n");[NSFileManager.defaultManager removeItemAtPath:[build stringByAppendingPathComponent:dylibName] error:nil];}}
