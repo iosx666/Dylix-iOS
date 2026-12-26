@@ -6,6 +6,7 @@
 //  `App/AI/Sandbox/TFAIISHPackageCatalog.h` (22 fixed packages) and the
 //  developer/reverse archive manifests
 //  (`DylixResources/iSH/developer-tools.json`,
+//  `DylixResources/iSH/extra-tools.json`,
 //  `DylixResources/iSH/reverse-tools.json`,
 //  `DylixResources/DownloadResources.json`).
 //
@@ -123,7 +124,23 @@ enum DylixToolTiers {
         installedMarker: "DYLIX_REVERSE_TOOLS_INSTALLED"
     )
 
-    static let archiveTiers = [developerTools, reverseTools]
+    /// extra-tools: 13,895,680 bytes; 23 pinned APKs. The developer kit
+    /// already covers all 22 tools; this kit adds the packages required by
+    /// the AOJIT image list. Dependencies already pinned by the other kits
+    /// are excluded so their versions cannot conflict.
+    static let extraTools = ArchiveTier(
+        id: "extra-tools", title: "AOJIT 补充工具",
+        detail: "OpenSSH · Pillow · NumPy · libwebp · libjpeg-turbo",
+        tools: ["openssh-client-default", "openssh-client-common", "py3-pillow",
+                "py3-numpy", "libwebp", "libjpeg-turbo"],
+        file: "extra-tools-e73231ffd76ae968.tar",
+        bytes: 13_895_680,
+        sha256: "e73231ffd76ae9688329c54953950c7851417d631e8194e52d2d2be9fdda091f",
+        url: "https://dylib.cn/downloads/dylix/v1/extra-tools-e73231ffd76ae968.tar",
+        installedMarker: "DYLIX_EXTRA_TOOLS_INSTALLED"
+    )
+
+    static let archiveTiers = [developerTools, extraTools, reverseTools]
 
     static func archiveTier(for identifier: String) -> ArchiveTier? {
         archiveTiers.first { $0.id == identifier }
@@ -172,6 +189,7 @@ enum DylixToolTiers {
         }
         lines.append("if test -f /usr/bin/python3 && test -x /usr/bin/python3 && test -f /usr/bin/node && test -x /usr/bin/node && test -f /usr/bin/npm && test -x /usr/bin/npm && test -f /usr/bin/git && test -x /usr/bin/git && test -f /usr/local/bin/ldid && test -x /usr/local/bin/ldid; then echo 'developer-tools=1'; else echo 'developer-tools=0'; fi")
         lines.append("if test -f /opt/dylix-reverse/usr/bin/radare2 && test -x /opt/dylix-reverse/usr/bin/radare2 && test -f /opt/dylix-reverse/lib/ld-musl-aarch64.so.1 && test -x /opt/dylix-reverse/lib/ld-musl-aarch64.so.1; then echo 'reverse-tools=1'; else echo 'reverse-tools=0'; fi")
+        lines.append("if grep -q '^P:openssh-client-default$' /lib/apk/db/installed && grep -q '^P:py3-pillow$' /lib/apk/db/installed && grep -q '^P:py3-numpy$' /lib/apk/db/installed && grep -q '^P:libwebp$' /lib/apk/db/installed && grep -q '^P:libjpeg-turbo$' /lib/apk/db/installed; then echo 'extra-tools=1'; else echo 'extra-tools=0'; fi")
         return lines.joined(separator: "; ")
     }
 
@@ -210,6 +228,8 @@ enum DylixToolTiers {
             return "set -e; if apk info -e .dylix-developer-tools >/dev/null 2>&1; then apk del .dylix-developer-tools; else printf 'Legacy tool installation has no ownership record; refusing to remove user packages. Rebuild this Linux environment to reclaim it.\\n'; exit 2; fi; rm -f /usr/local/bin/ldid /usr/local/bin/lipo /usr/local/bin/otool /usr/local/bin/nm; rm -rf /opt/dylix-tools"
         case "reverse-tools":
             return "set -e; rm -rf /opt/dylix-reverse /opt/dylix-reverse-packages"
+        case "extra-tools":
+            return "set -e; if apk info -e .dylix-extra-tools >/dev/null 2>&1; then apk del .dylix-extra-tools; else printf 'Not managed by this installer; no user packages removed.\\n'; exit 3; fi"
         default:
             return nil
         }
@@ -229,6 +249,7 @@ enum DylixToolTiers {
         switch tierId {
         case "developer-tools": return "DylixISHDeveloperToolsAutoload"
         case "reverse-tools": return "DylixISHReverseToolsAutoload"
+        case "extra-tools": return "DylixISHExtraToolsAutoload"
         default: return nil
         }
     }
@@ -256,6 +277,17 @@ enum DylixToolTiers {
             "rm -rf /opt/dylix-tools/packages; printf '\\nDYLIX_DEVELOPER_TOOLS_INSTALLED\\n'"
     }
 
+    /// AOJIT supplement install. Uses the same offline, signature-checked
+    /// apk transaction as the developer kit and records ownership in its
+    /// own virtual package.
+    static func extraInstallCommand(archiveGuestPath: String) -> String {
+        let quoted = archiveGuestPath.replacingOccurrences(of: "'", with: "'\"'\"'")
+        return "set -e; mkdir -p /opt/dylix-extra-tools; tar -xf '\(quoted)' -C /opt/dylix-extra-tools; " +
+            "apk --no-progress add --no-network --virtual .dylix-extra-tools /opt/dylix-extra-tools/packages/*.apk; " +
+            "rm -f '\(quoted)'; rm -rf /opt/dylix-extra-tools/packages; " +
+            "ssh -V; python3 -c 'import PIL,numpy'; printf '\\nDYLIX_EXTRA_TOOLS_INSTALLED\\n'"
+    }
+
     /// Reverse kit install into the isolated `/opt/dylix-reverse`
     /// prefix (`--root`, `--initdb`, no scripts). Success is signalled
     /// by printing `DYLIX_REVERSE_TOOLS_INSTALLED`.
@@ -274,8 +306,8 @@ enum DylixToolTiers {
 // MARK: - Pinned resource store (DXResourceStore port)
 
 /// Downloads and verifies the pinned archives in
-/// `DylixResources/DownloadResources.json` (developer-tools,
-/// reverse-tools, sdk26). Port of Dylix
+/// `DylixResources/DownloadResources.json` (developer-tools, extra-tools,
+/// reverse-tools, SDK archives). Port of Dylix
 /// `App/AI/Resources/DXResourceStore.h/.m`.
 ///
 /// - Catalog is read from the bundle `DownloadResources.json`.

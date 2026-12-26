@@ -105,6 +105,9 @@ actor DylixToolBatch {
         if inventory[DylixToolTiers.developerTools.id]?.installed != true {
             ids.append(DylixToolTiers.developerTools.id)
         }
+        if inventory[DylixToolTiers.extraTools.id]?.installed != true {
+            ids.append(DylixToolTiers.extraTools.id)
+        }
         for row in DylixToolTiers.packages where inventory[row.id]?.installed != true {
             ids.append(row.id)
         }
@@ -386,6 +389,10 @@ actor DylixToolBatch {
             try await installArchiveTier(DylixToolTiers.developerTools, sessionId: sessionId)
             return
         }
+        if key == "extra-tools" {
+            try await installArchiveTier(DylixToolTiers.extraTools, sessionId: sessionId)
+            return
+        }
         if key == "reverse-tools" {
             try await installArchiveTier(DylixToolTiers.reverseTools, sessionId: sessionId)
             return
@@ -422,9 +429,15 @@ actor DylixToolBatch {
             hostURL: URL(fileURLWithPath: archivePath),
             name: tier.id + ".tar",
             sessionId: sessionId)
-        let command = tier.id == "developer-tools"
-            ? DylixToolTiers.developerInstallCommand(archiveGuestPath: guestPath)
-            : DylixToolTiers.reverseInstallCommand(archiveGuestPath: guestPath)
+        let command: String
+        switch tier.id {
+        case "developer-tools":
+            command = DylixToolTiers.developerInstallCommand(archiveGuestPath: guestPath)
+        case "extra-tools":
+            command = DylixToolTiers.extraInstallCommand(archiveGuestPath: guestPath)
+        default:
+            command = DylixToolTiers.reverseInstallCommand(archiveGuestPath: guestPath)
+        }
         let result = try await runGuestCommand(command, sessionId: sessionId,
                                                timeout: Self.installWatchTimeout)
         guard result.exitCode == 0 else {
@@ -478,10 +491,8 @@ actor DylixToolBatch {
             return
         }
         for tier in DylixToolTiers.archiveTiers {
-            let preference = tier.id == "developer-tools"
-                ? "DylixISHDeveloperToolsAutoload" : "DylixISHReverseToolsAutoload"
-            let autoload = UserDefaults.standard.object(forKey: preference) == nil
-                ? true : UserDefaults.standard.bool(forKey: preference)
+            let preference = DylixToolTiers.autoloadPreference(for: tier.id)
+            let autoload = preference.flatMap { UserDefaults.standard.object(forKey: $0) as? Bool } ?? true
             guard autoload, inventory[tier.id]?.installed != true
             else { continue }
             autoInstalledSessions.insert(key)

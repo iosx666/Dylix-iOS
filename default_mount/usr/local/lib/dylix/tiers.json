@@ -2,6 +2,7 @@
   "format": "dylix-tiers-v1",
   "generated_from": [
     "DylixResources/iSH/developer-tools.json",
+    "DylixResources/iSH/extra-tools.json",
     "DylixResources/iSH/reverse-tools.json",
     "DylixResources/DownloadResources.json"
   ],
@@ -689,6 +690,213 @@
         "openssl"
       ],
       "url": "https://dylib.cn/downloads/dylix/v1/developer-tools-344216f3d34c2807.tar"
+    },
+    {
+      "aliases": {},
+      "architecture": "aarch64",
+      "bytes": 13895680,
+      "file": "extra-tools-e73231ffd76ae968.tar",
+      "guestTools": {},
+      "id": "extra-tools",
+      "packages": [
+        {
+          "bytes": 350552,
+          "file": "freetype-2.13.3-r0.apk",
+          "license": "FTL OR GPL-2.0-or-later",
+          "name": "freetype",
+          "sha256": "e02e9ddd25a10f6f9e1c3b1bc2383039284abfe1d08a85e03d1bfe7bb684d1fb",
+          "version": "2.13.3-r0"
+        },
+        {
+          "bytes": 156087,
+          "file": "lcms2-2.19-r0.apk",
+          "license": "MIT",
+          "name": "lcms2",
+          "sha256": "444b745ff3e0b77a2586518555a9b55e2ed49282baae6d2a5b51130422f0f749",
+          "version": "2.19-r0"
+        },
+        {
+          "bytes": 31432,
+          "file": "libbsd-0.12.2-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "libbsd",
+          "sha256": "14af151dcdbefa004d83741d3a48e3b49c55d5d20a60aa0789c766ac844bac93",
+          "version": "0.12.2-r0"
+        },
+        {
+          "bytes": 78221,
+          "file": "libedit-20240808.3.1-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "libedit",
+          "sha256": "a3782c6baa2b944d2b62d38c899f7b8f2d104adad34e99efe6aa75f9523cf2f7",
+          "version": "20240808.3.1-r0"
+        },
+        {
+          "bytes": 526024,
+          "file": "libgfortran-14.2.0-r4.apk",
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "name": "libgfortran",
+          "sha256": "c9d4b38f1fc497f9a2d4d67a871f6103bd4c8df8649c621990b131cbb30a2ea3",
+          "version": "14.2.0-r4"
+        },
+        {
+          "bytes": 228086,
+          "file": "libimagequant-4.2.2-r0.apk",
+          "license": "GPL-3.0-or-later",
+          "name": "libimagequant",
+          "sha256": "f9a0db9b2752102dc23aaca25beb86ca3a3261c508cb646128daff0b22b93db5",
+          "version": "4.2.2-r0"
+        },
+        {
+          "bytes": 257017,
+          "file": "libjpeg-turbo-3.0.4-r0.apk",
+          "license": "BSD-3-Clause AND IJG AND Zlib",
+          "name": "libjpeg-turbo",
+          "sha256": "ee95c862e43ddb7852360381b36958f347d044fee6c62dcbd6fe05127e8f961a",
+          "version": "3.0.4-r0"
+        },
+        {
+          "bytes": 97745,
+          "file": "libpng-1.6.59-r0.apk",
+          "license": "Libpng",
+          "name": "libpng",
+          "sha256": "7a72b026ac0336e3faa28b4882f8f40f835d5baf7a1b937ee6a40fc502725e6b",
+          "version": "1.6.59-r0"
+        },
+        {
+          "bytes": 11477,
+          "file": "libsharpyuv-1.4.0-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "libsharpyuv",
+          "sha256": "55a2ba4aa4080d77e06f243677d87dce1bb9a86b85ed38d8e1e3cd9980b47e75",
+          "version": "1.4.0-r0"
+        },
+        {
+          "bytes": 195594,
+          "file": "libwebp-1.4.0-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "libwebp",
+          "sha256": "e94ff3fb1f25a6ac66858f040be384c9c718a00c55b8ae484c48fe46e3541802",
+          "version": "1.4.0-r0"
+        },
+        {
+          "bytes": 9572,
+          "file": "libwebpdemux-1.4.0-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "libwebpdemux",
+          "sha256": "fbb48c8f3baac5c206ceea797606e31b63a060c928bd72fa59e399e3755c37df",
+          "version": "1.4.0-r0"
+        },
+        {
+          "bytes": 20731,
+          "file": "libwebpmux-1.4.0-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "libwebpmux",
+          "sha256": "2cd3037907a6fa5b56c210508bf6892e59b4d242fac63bc07ac5308a0e1045de",
+          "version": "1.4.0-r0"
+        },
+        {
+          "bytes": 6154,
+          "file": "libxau-1.0.11-r4.apk",
+          "license": "MIT",
+          "name": "libxau",
+          "sha256": "df738f7869a35d5df18f608bee511d58b86a96e9b811ba004336bd32529fb2d6",
+          "version": "1.0.11-r4"
+        },
+        {
+          "bytes": 260531,
+          "file": "libxcb-1.16.1-r0.apk",
+          "license": "MIT",
+          "name": "libxcb",
+          "sha256": "05cf971a57ebdc148d10e1b53e498e92d16cb3b7a5d006a0769b612b7093d48f",
+          "version": "1.16.1-r0"
+        },
+        {
+          "bytes": 9860,
+          "file": "libxdmcp-1.1.5-r1.apk",
+          "license": "MIT",
+          "name": "libxdmcp",
+          "sha256": "8719fb0281bce1cf076b7a85653e6dd02b0e8ea75dda9e949cfcfed848b47e53",
+          "version": "1.1.5-r1"
+        },
+        {
+          "bytes": 4957501,
+          "file": "openblas-0.3.28-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "openblas",
+          "sha256": "621fecda7b98632879cf95eee902651ada07fd3aeee9fab8e6d51ba5d6145d7d",
+          "version": "0.3.28-r0"
+        },
+        {
+          "bytes": 141024,
+          "file": "openjpeg-2.5.4-r1.apk",
+          "license": "BSD-2-Clause",
+          "name": "openjpeg",
+          "sha256": "b0a652229510a81ab1941a24e535dbdff269a56294b58bc978a80d1456a0658f",
+          "version": "2.5.4-r1"
+        },
+        {
+          "bytes": 848576,
+          "file": "openssh-client-common-9.9_p2-r1.apk",
+          "license": "SSH-OpenSSH",
+          "name": "openssh-client-common",
+          "sha256": "158bcb3a0b8253f5ffba7afb2f2d24059cf4721cfd70428bb18c9149cbe8259a",
+          "version": "9.9_p2-r1"
+        },
+        {
+          "bytes": 367746,
+          "file": "openssh-client-default-9.9_p2-r1.apk",
+          "license": "SSH-OpenSSH",
+          "name": "openssh-client-default",
+          "sha256": "2c9dc996383767a021a08cff4164a10ebdc1d67a820159eea2ddfbc053df05d9",
+          "version": "9.9_p2-r1"
+        },
+        {
+          "bytes": 200995,
+          "file": "openssh-keygen-9.9_p2-r1.apk",
+          "license": "SSH-OpenSSH",
+          "name": "openssh-keygen",
+          "sha256": "44ad22e392c8cb15821224078c18a50500eafe672d5f04315b5fbb540a6057f5",
+          "version": "9.9_p2-r1"
+        },
+        {
+          "bytes": 4393307,
+          "file": "py3-numpy-2.1.3-r0.apk",
+          "license": "BSD-3-Clause",
+          "name": "py3-numpy",
+          "sha256": "c99f6d88829e3d25b75b98fd6d3b52d76a2c8ff3217e4757bc49baa2ee89e0bb",
+          "version": "2.1.3-r0"
+        },
+        {
+          "bytes": 557850,
+          "file": "py3-pillow-11.0.0-r0.apk",
+          "license": "custom:PIL",
+          "name": "py3-pillow",
+          "sha256": "c4b08674d0df69c3f4deb6e60ccac665b9e3a21230e6ed21eb9cdb4e27b766f2",
+          "version": "11.0.0-r0"
+        },
+        {
+          "bytes": 167037,
+          "file": "tiff-4.7.2-r0.apk",
+          "license": "libtiff",
+          "name": "tiff",
+          "sha256": "2769b9c2af182f1de0f70acf2dafd26d6f1c94cdba6110c074b198adab23d824",
+          "version": "4.7.2-r0"
+        }
+      ],
+      "repository": "https://dl-cdn.alpinelinux.org/alpine/v3.21/",
+      "sha256": "e73231ffd76ae9688329c54953950c7851417d631e8194e52d2d2be9fdda091f",
+      "signatureVerification": "Alpine apk verification required; never --allow-untrusted",
+      "title": "AOJIT 补充工具",
+      "tools": [
+        "openssh-client-default",
+        "openssh-client-common",
+        "py3-pillow",
+        "py3-numpy",
+        "libwebp",
+        "libjpeg-turbo"
+      ],
+      "url": "https://dylib.cn/downloads/dylix/v1/extra-tools-e73231ffd76ae968.tar"
     },
     {
       "aliases": {},

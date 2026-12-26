@@ -169,7 +169,7 @@ workflows:
           root = Path.cwd()
           sys.path.insert(0, str(root / "scripts"))
           from fetch_ish_packages import TOOLS
-          for stem in ("developer-tools", "reverse-tools"):
+          for stem in ("developer-tools", "extra-tools", "reverse-tools"):
               manifest = json.loads((root / f"DylixResources/iSH/{stem}.json").read_text(encoding="utf-8"))
               archive = root / f"DylixResources/iSH/{stem}.tar"
               if not archive.is_file() or hashlib.sha256(archive.read_bytes()).hexdigest() != manifest["sha256"]:
@@ -224,7 +224,7 @@ workflows:
               raise SystemExit(f"ERROR: 产物构建号 {actual!r} 与源码构建号 {expected[0]!r} 不一致")
           print(f"OK: IPA 与源码构建号一致 ({actual})")
           with zipfile.ZipFile(root / "build/Dylix-unsigned.ipa") as archive:
-              for stem in ("developer-tools", "reverse-tools"):
+              for stem in ("developer-tools", "extra-tools", "reverse-tools"):
                   data = archive.read(f"Payload/Dylix.app/{stem}.tar")
                   manifest = json.loads((root / f"DylixResources/iSH/{stem}.json").read_text(encoding="utf-8"))
                   if hashlib.sha256(data).hexdigest() != manifest["sha256"]:

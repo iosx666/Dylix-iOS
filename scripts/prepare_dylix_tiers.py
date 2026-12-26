@@ -5,6 +5,7 @@ Reads the Dylix resource pins and writes the manifest the guest-side
 helper `dylix-tool-tiers` reads:
 
     DylixResources/iSH/developer-tools.json   (69 pinned APKs, 22 tools)
+    DylixResources/iSH/extra-tools.json       (23 pinned APKs, AOJIT images)
     DylixResources/iSH/reverse-tools.json     (16 pinned APKs, radare2+r2ghidra)
     DylixResources/DownloadResources.json     (dylib.cn tar pins + sdk26 pin)
 
@@ -65,16 +66,19 @@ def main() -> int:
     args = parser.parse_args()
 
     developer = load_json(ISH_RESOURCES / "developer-tools.json")
+    extra = load_json(ISH_RESOURCES / "extra-tools.json")
     reverse = load_json(ISH_RESOURCES / "reverse-tools.json")
     downloads = load_json(DOWNLOADS_JSON)
     by_id = {entry["id"]: entry for entry in downloads}
 
     errors: list[str] = []
     errors += check_package_pins("developer-tools", developer)
+    errors += check_package_pins("extra-tools", extra)
     errors += check_package_pins("reverse-tools", reverse)
 
     tiers = []
-    for tier_id, tier_json in (("developer-tools", developer), ("reverse-tools", reverse)):
+    for tier_id, tier_json in (("developer-tools", developer), ("extra-tools", extra),
+                               ("reverse-tools", reverse)):
         pinned = by_id.get(tier_id)
         if pinned is None:
             errors.append(f"{tier_id}: missing from DownloadResources.json")
@@ -129,6 +133,7 @@ def main() -> int:
         "format": "dylix-tiers-v1",
         "generated_from": [
             "DylixResources/iSH/developer-tools.json",
+            "DylixResources/iSH/extra-tools.json",
             "DylixResources/iSH/reverse-tools.json",
             "DylixResources/DownloadResources.json",
         ],
@@ -146,6 +151,7 @@ def main() -> int:
         print(
             f"prepare_dylix_tiers: pins OK — "
             f"developer-tools {len(developer['packages'])} pkgs, "
+            f"extra-tools {len(extra['packages'])} pkgs, "
             f"reverse-tools {len(reverse['packages'])} pkgs, sdk26 pin present"
         )
         return 0
@@ -156,14 +162,9 @@ def main() -> int:
         fh.write("\n")
     digest = hashlib.sha256(OUTPUT.read_bytes()).hexdigest()
     print(f"prepare_dylix_tiers: wrote {OUTPUT.relative_to(ROOT)} (sha256 {digest[:16]}…)")
-    print(
-        f"  developer-tools: {len(developer['packages'])} packages, "
-        f"{tiers[0]['bytes']} bytes, sha256 {tiers[0]['sha256'][:16]}…"
-    )
-    print(
-        f"  reverse-tools:   {len(reverse['packages'])} packages, "
-        f"{tiers[1]['bytes']} bytes, sha256 {tiers[1]['sha256'][:16]}…"
-    )
+    for tier in tiers:
+        print(f"  {tier['id']}: {len(tier['packages'])} packages, "
+              f"{tier['bytes']} bytes, sha256 {tier['sha256'][:16]}…")
     return 0
 
 

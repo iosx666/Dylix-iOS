@@ -1,0 +1,246 @@
+{
+  "repository": "https://dl-cdn.alpinelinux.org/alpine/v3.21/",
+  "architecture": "aarch64",
+  "tools": [
+    "openssh-client-default",
+    "openssh-client-common",
+    "py3-pillow",
+    "py3-numpy",
+    "libwebp",
+    "libjpeg-turbo"
+  ],
+  "signatureVerification": "Alpine apk verification required; never --allow-untrusted",
+  "sha256": "e73231ffd76ae9688329c54953950c7851417d631e8194e52d2d2be9fdda091f",
+  "packages": [
+    {
+      "name": "freetype",
+      "version": "2.13.3-r0",
+      "file": "freetype-2.13.3-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/freetype-2.13.3-r0.apk",
+      "sha256": "e02e9ddd25a10f6f9e1c3b1bc2383039284abfe1d08a85e03d1bfe7bb684d1fb",
+      "bytes": 350552,
+      "license": "FTL OR GPL-2.0-or-later",
+      "origin": "freetype"
+    },
+    {
+      "name": "lcms2",
+      "version": "2.19-r0",
+      "file": "lcms2-2.19-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/lcms2-2.19-r0.apk",
+      "sha256": "444b745ff3e0b77a2586518555a9b55e2ed49282baae6d2a5b51130422f0f749",
+      "bytes": 156087,
+      "license": "MIT",
+      "origin": "lcms2"
+    },
+    {
+      "name": "libbsd",
+      "version": "0.12.2-r0",
+      "file": "libbsd-0.12.2-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libbsd-0.12.2-r0.apk",
+      "sha256": "14af151dcdbefa004d83741d3a48e3b49c55d5d20a60aa0789c766ac844bac93",
+      "bytes": 31432,
+      "license": "BSD-3-Clause",
+      "origin": "libbsd"
+    },
+    {
+      "name": "libedit",
+      "version": "20240808.3.1-r0",
+      "file": "libedit-20240808.3.1-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libedit-20240808.3.1-r0.apk",
+      "sha256": "a3782c6baa2b944d2b62d38c899f7b8f2d104adad34e99efe6aa75f9523cf2f7",
+      "bytes": 78221,
+      "license": "BSD-3-Clause",
+      "origin": "libedit"
+    },
+    {
+      "name": "libgfortran",
+      "version": "14.2.0-r4",
+      "file": "libgfortran-14.2.0-r4.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libgfortran-14.2.0-r4.apk",
+      "sha256": "c9d4b38f1fc497f9a2d4d67a871f6103bd4c8df8649c621990b131cbb30a2ea3",
+      "bytes": 526024,
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "origin": "gcc"
+    },
+    {
+      "name": "libimagequant",
+      "version": "4.2.2-r0",
+      "file": "libimagequant-4.2.2-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/aarch64/libimagequant-4.2.2-r0.apk",
+      "sha256": "f9a0db9b2752102dc23aaca25beb86ca3a3261c508cb646128daff0b22b93db5",
+      "bytes": 228086,
+      "license": "GPL-3.0-or-later",
+      "origin": "libimagequant"
+    },
+    {
+      "name": "libjpeg-turbo",
+      "version": "3.0.4-r0",
+      "file": "libjpeg-turbo-3.0.4-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libjpeg-turbo-3.0.4-r0.apk",
+      "sha256": "ee95c862e43ddb7852360381b36958f347d044fee6c62dcbd6fe05127e8f961a",
+      "bytes": 257017,
+      "license": "BSD-3-Clause AND IJG AND Zlib",
+      "origin": "libjpeg-turbo"
+    },
+    {
+      "name": "libpng",
+      "version": "1.6.59-r0",
+      "file": "libpng-1.6.59-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libpng-1.6.59-r0.apk",
+      "sha256": "7a72b026ac0336e3faa28b4882f8f40f835d5baf7a1b937ee6a40fc502725e6b",
+      "bytes": 97745,
+      "license": "Libpng",
+      "origin": "libpng"
+    },
+    {
+      "name": "libsharpyuv",
+      "version": "1.4.0-r0",
+      "file": "libsharpyuv-1.4.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libsharpyuv-1.4.0-r0.apk",
+      "sha256": "55a2ba4aa4080d77e06f243677d87dce1bb9a86b85ed38d8e1e3cd9980b47e75",
+      "bytes": 11477,
+      "license": "BSD-3-Clause",
+      "origin": "libwebp"
+    },
+    {
+      "name": "libwebp",
+      "version": "1.4.0-r0",
+      "file": "libwebp-1.4.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libwebp-1.4.0-r0.apk",
+      "sha256": "e94ff3fb1f25a6ac66858f040be384c9c718a00c55b8ae484c48fe46e3541802",
+      "bytes": 195594,
+      "license": "BSD-3-Clause",
+      "origin": "libwebp"
+    },
+    {
+      "name": "libwebpdemux",
+      "version": "1.4.0-r0",
+      "file": "libwebpdemux-1.4.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libwebpdemux-1.4.0-r0.apk",
+      "sha256": "fbb48c8f3baac5c206ceea797606e31b63a060c928bd72fa59e399e3755c37df",
+      "bytes": 9572,
+      "license": "BSD-3-Clause",
+      "origin": "libwebp"
+    },
+    {
+      "name": "libwebpmux",
+      "version": "1.4.0-r0",
+      "file": "libwebpmux-1.4.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libwebpmux-1.4.0-r0.apk",
+      "sha256": "2cd3037907a6fa5b56c210508bf6892e59b4d242fac63bc07ac5308a0e1045de",
+      "bytes": 20731,
+      "license": "BSD-3-Clause",
+      "origin": "libwebp"
+    },
+    {
+      "name": "libxau",
+      "version": "1.0.11-r4",
+      "file": "libxau-1.0.11-r4.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libxau-1.0.11-r4.apk",
+      "sha256": "df738f7869a35d5df18f608bee511d58b86a96e9b811ba004336bd32529fb2d6",
+      "bytes": 6154,
+      "license": "MIT",
+      "origin": "libxau"
+    },
+    {
+      "name": "libxcb",
+      "version": "1.16.1-r0",
+      "file": "libxcb-1.16.1-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libxcb-1.16.1-r0.apk",
+      "sha256": "05cf971a57ebdc148d10e1b53e498e92d16cb3b7a5d006a0769b612b7093d48f",
+      "bytes": 260531,
+      "license": "MIT",
+      "origin": "libxcb"
+    },
+    {
+      "name": "libxdmcp",
+      "version": "1.1.5-r1",
+      "file": "libxdmcp-1.1.5-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/libxdmcp-1.1.5-r1.apk",
+      "sha256": "8719fb0281bce1cf076b7a85653e6dd02b0e8ea75dda9e949cfcfed848b47e53",
+      "bytes": 9860,
+      "license": "MIT",
+      "origin": "libxdmcp"
+    },
+    {
+      "name": "openblas",
+      "version": "0.3.28-r0",
+      "file": "openblas-0.3.28-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/aarch64/openblas-0.3.28-r0.apk",
+      "sha256": "621fecda7b98632879cf95eee902651ada07fd3aeee9fab8e6d51ba5d6145d7d",
+      "bytes": 4957501,
+      "license": "BSD-3-Clause",
+      "origin": "openblas"
+    },
+    {
+      "name": "openjpeg",
+      "version": "2.5.4-r1",
+      "file": "openjpeg-2.5.4-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/openjpeg-2.5.4-r1.apk",
+      "sha256": "b0a652229510a81ab1941a24e535dbdff269a56294b58bc978a80d1456a0658f",
+      "bytes": 141024,
+      "license": "BSD-2-Clause",
+      "origin": "openjpeg"
+    },
+    {
+      "name": "openssh-client-common",
+      "version": "9.9_p2-r1",
+      "file": "openssh-client-common-9.9_p2-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/openssh-client-common-9.9_p2-r1.apk",
+      "sha256": "158bcb3a0b8253f5ffba7afb2f2d24059cf4721cfd70428bb18c9149cbe8259a",
+      "bytes": 848576,
+      "license": "SSH-OpenSSH",
+      "origin": "openssh"
+    },
+    {
+      "name": "openssh-client-default",
+      "version": "9.9_p2-r1",
+      "file": "openssh-client-default-9.9_p2-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/openssh-client-default-9.9_p2-r1.apk",
+      "sha256": "2c9dc996383767a021a08cff4164a10ebdc1d67a820159eea2ddfbc053df05d9",
+      "bytes": 367746,
+      "license": "SSH-OpenSSH",
+      "origin": "openssh"
+    },
+    {
+      "name": "openssh-keygen",
+      "version": "9.9_p2-r1",
+      "file": "openssh-keygen-9.9_p2-r1.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/openssh-keygen-9.9_p2-r1.apk",
+      "sha256": "44ad22e392c8cb15821224078c18a50500eafe672d5f04315b5fbb540a6057f5",
+      "bytes": 200995,
+      "license": "SSH-OpenSSH",
+      "origin": "openssh"
+    },
+    {
+      "name": "py3-numpy",
+      "version": "2.1.3-r0",
+      "file": "py3-numpy-2.1.3-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/aarch64/py3-numpy-2.1.3-r0.apk",
+      "sha256": "c99f6d88829e3d25b75b98fd6d3b52d76a2c8ff3217e4757bc49baa2ee89e0bb",
+      "bytes": 4393307,
+      "license": "BSD-3-Clause",
+      "origin": "py3-numpy"
+    },
+    {
+      "name": "py3-pillow",
+      "version": "11.0.0-r0",
+      "file": "py3-pillow-11.0.0-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/community/aarch64/py3-pillow-11.0.0-r0.apk",
+      "sha256": "c4b08674d0df69c3f4deb6e60ccac665b9e3a21230e6ed21eb9cdb4e27b766f2",
+      "bytes": 557850,
+      "license": "custom:PIL",
+      "origin": "py3-pillow"
+    },
+    {
+      "name": "tiff",
+      "version": "4.7.2-r0",
+      "file": "tiff-4.7.2-r0.apk",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/aarch64/tiff-4.7.2-r0.apk",
+      "sha256": "2769b9c2af182f1de0f70acf2dafd26d6f1c94cdba6110c074b198adab23d824",
+      "bytes": 167037,
+      "license": "libtiff",
+      "origin": "tiff"
+    }
+  ]
+}

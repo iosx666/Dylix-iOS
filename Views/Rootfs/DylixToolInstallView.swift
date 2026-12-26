@@ -7,7 +7,7 @@
 //
 //  Three sections, mirroring the original:
 //  1. 开发工具 · 单独安装 — the 22 fixed APK packages.
-//  2. 离线完整套件 — developer-tools / reverse-tools archive tiers.
+//  2. 离线完整套件 — developer-tools / extra-tools / reverse-tools archive tiers.
 //  3. iOS 编译 SDK — 16.4 built-in; 26.0 is a pinned download owned
 //     by the SDK lane (see below).
 //
