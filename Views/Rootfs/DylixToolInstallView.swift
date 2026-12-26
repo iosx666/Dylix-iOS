@@ -288,7 +288,7 @@ struct DylixToolInstallView: View {
 @MainActor
 final class DylixToolInstallViewModel: ObservableObject {
     /// Standalone terminal session (Dylix fallback in TFAIISHHub).
-    let sessionId = "local-terminal"
+    let sessionId = DylixToolTiers.standaloneSessionId
 
     @Published var inventory: [String: DylixToolTiers.InventoryRow]?
     @Published var startingItem: String?
@@ -322,6 +322,12 @@ final class DylixToolInstallViewModel: ObservableObject {
         Task {
             await refreshInventory()
             await pollBatchStatus()
+            // Auto-install on page entry: the bundled kits and the missing
+            // standalone packages install without tapping "全部安装". The
+            // batch dedupes itself, so a terminal-triggered run is reused.
+            if isBooted, inventory != nil, !isBusy {
+                await DylixToolBatch.shared.autoInstallForSession(sessionId)
+            }
         }
     }
 

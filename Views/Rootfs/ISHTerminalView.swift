@@ -458,13 +458,14 @@ class ISHTerminalViewModel: ObservableObject {
 
         logger.info("[StartShell] TOTAL: \(String(format: "%.1f", (CFAbsoluteTimeGetCurrent() - totalStart) * 1000))ms (sessionId=\(sessionId ?? "nil"))")
 
-        // [Dylix] Auto-install the session's preferred tool tiers once
-        // (DylixISHDeveloperToolsAutoload / DylixISHReverseToolsAutoload,
-        // see DylixToolBatch.autoInstallForSession). Detached: the
+        // [Dylix] Auto-install the missing bundled tiers and packages once
+        // (see DylixToolBatch.autoInstallForSession). A terminal opened from
+        // the environment page has no session id, so it falls back to the
+        // standalone id that the tools page also uses — otherwise the
+        // environment still required tapping "全部安装". Detached: the
         // install queue is a singleton and survives leaving this page.
-        if let sid = sessionId {
-            Task.detached { await DylixToolBatch.shared.autoInstallForSession(sid) }
-        }
+        let autoInstallSession = sessionId ?? DylixToolTiers.standaloneSessionId
+        Task.detached { await DylixToolBatch.shared.autoInstallForSession(autoInstallSession) }
 
         // [Dylix-project-cwd] If opened from a session, cd to the
         // session's project directory when a project is bound

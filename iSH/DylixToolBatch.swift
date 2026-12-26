@@ -476,12 +476,16 @@ actor DylixToolBatch {
 
     private var autoInstalledSessions: Set<String> = []
 
-    /// Called when a terminal opens. Installs every missing bundled tier in
-    /// one initialization pass; an explicit uninstall disables autoload.
-    /// A failed auto-install clears the seen mark so the next terminal open
-    /// retries. When no tier is missing, selected packages are installed
-    /// through `autoInstallPackages`.
+    /// Called when a terminal opens and when the tools page appears.
+    /// Installs every missing bundled tier that still has autoload enabled,
+    /// then the missing standalone packages, through the same serial queue
+    /// the page uses — so an automatic run and a manual one can never
+    /// overlap. An explicit uninstall turns autoload off for that tier.
+    /// Returns without marking the session when the probe fails, another
+    /// batch is already running, or nothing is missing, so the next open
+    /// can retry.
     func autoInstallForSession(_ sessionId: String) async {
+        guard !sessionId.isEmpty, jobs[sessionId] == nil else { return }
         let key = DylixRootCatalog.sessionKey(for: sessionId)
         guard !autoInstalledSessions.contains(key) else { return }
         let inventory: [String: DylixToolTiers.InventoryRow]
@@ -490,36 +494,24 @@ actor DylixToolBatch {
         } catch {
             return
         }
-        for tier in DylixToolTiers.archiveTiers {
-            let preference = DylixToolTiers.autoloadPreference(for: tier.id)
-            let autoload = preference.flatMap { UserDefaults.standard.object(forKey: $0) as? Bool } ?? true
-            guard autoload, inventory[tier.id]?.installed != true
-            else { continue }
-            autoInstalledSessions.insert(key)
-            do {
-                try await install(tier.id, sessionId: sessionId)
-            } catch {
-                autoInstalledSessions.remove(key)
-                return
-            }
+        var identifiers: [String] = []
+        for tier in DylixToolTiers.archiveTiers
+        where DylixToolTiers.autoloadEnabled(for: tier.id) && inventory[tier.id]?.installed != true {
+            identifiers.append(tier.id)
         }
-        await autoInstallPackages(sessionId: sessionId, inventory: inventory)
-    }
-
-    /// One APK transaction at a time; never install all selected
-    /// packages together. Starts at most one install; the batch queue
-    /// serialises the rest on the next terminal open.
-    private func autoInstallPackages(sessionId: String,
-                                     inventory: [String: DylixToolTiers.InventoryRow]) async {
-        let selected = UserDefaults.standard.stringArray(
-            forKey: DylixToolTiers.selectedPackagesKey) ?? []
-        for identifier in selected {
-            guard DylixToolTiers.package(for: identifier) != nil,
-                  inventory[identifier]?.installed != true
-            else { continue }
-            guard jobs[sessionId] == nil else { return }
-            _ = start([identifier], sessionId: sessionId)
+        for row in DylixToolTiers.packages where inventory[row.id]?.installed != true {
+            identifiers.append(row.id)
+        }
+        let selected = UserDefaults.standard.stringArray(forKey: DylixToolTiers.selectedPackagesKey) ?? []
+        for identifier in selected
+        where DylixToolTiers.package(for: identifier) != nil && inventory[identifier]?.installed != true {
+            identifiers.append(identifier)
+        }
+        guard !identifiers.isEmpty else {
+            autoInstalledSessions.insert(key)
             return
         }
+        guard start(identifiers, sessionId: sessionId) else { return }
+        autoInstalledSessions.insert(key)
     }
 }

@@ -254,6 +254,16 @@ enum DylixToolTiers {
         }
     }
 
+    /// Autoload is on unless the user uninstalled that tier explicitly.
+    static func autoloadEnabled(for tierId: String) -> Bool {
+        guard let key = autoloadPreference(for: tierId) else { return true }
+        return UserDefaults.standard.object(forKey: key) as? Bool ?? true
+    }
+
+    /// Session id used by the standalone terminal and the tools page. Both
+    /// share it so the environment inventory and the install queue match.
+    static let standaloneSessionId = "local-terminal"
+
     /// Packages the user chose to keep installed across sessions
     /// (`DylixISHSelectedPackages`). Auto-install installs them one
     /// at a time after the tiers.
